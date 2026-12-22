@@ -365,6 +365,8 @@ impl Engine {
                     planning_actor: context.planning_actor,
                     sandbox: context.sandbox,
                     crossed_deck: context.crossed_deck,
+                    outcome_boundary: context.outcome_boundary,
+                    priority_draws: context.priority_draws,
                     ..super::CommandContext::default()
                 };
                 self.context.replaying_command = context.replaying_command;

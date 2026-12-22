@@ -388,6 +388,9 @@ impl Engine {
 
     // ts: Engine.resolveNextConflict
     pub(crate) fn resolve_next_conflict(&mut self) -> EngineResult<()> {
+        if self.context.outcome_boundary {
+            return Ok(());
+        }
         if self.prompt_queued_holo(&json!({"kind": "resolution"}))? {
             return Ok(());
         }
@@ -525,7 +528,17 @@ impl Engine {
 
     // ts: Engine.conflictMayPayWinner
     fn conflict_may_pay_winner(&self, id: &str) -> EngineResult<bool> {
+        match self.scored_conflict_pays_winner(id) {
+            // The scratch copy stopped at a question about the reward, which only it holds.
+            Err(EngineError::Paused) => Ok(true),
+            result => result,
+        }
+    }
+
+    fn scored_conflict_pays_winner(&self, id: &str) -> EngineResult<bool> {
         let mut preview = self.clone();
+        // Answers replayed by the running command would give the same question another verdict.
+        preview.context.replaying_command = None;
         let first = preview.state.operations.len();
         preview.state.pending = None;
         preview.score_conflict(id)?;
@@ -2552,7 +2565,7 @@ impl Engine {
         if self.continue_resolved_conflict_rewards(id)? || self.pending_flow() == Some("conflict-verdict") {
             return Ok(());
         }
-        if self.prompt_participant_tensions(id, None)? {
+        if self.prompt_participant_tensions(id, None)? || self.context.outcome_boundary {
             return Ok(());
         }
         self.record_ongoing_master_win(id)?;
@@ -3640,6 +3653,9 @@ impl Engine {
 
     // ts: Engine.openAftermath
     fn open_aftermath(&mut self, id: &str) -> EngineResult<()> {
+        if self.context.outcome_boundary {
+            return Ok(());
+        }
         if self.continuity_resolution_opportunity(id)? {
             return Ok(());
         }

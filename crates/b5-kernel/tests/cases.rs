@@ -703,6 +703,11 @@ fn seat_reads_match(engine: &Engine) -> Step<()> {
     }
     let chooser = pending.chooser_seat.clone();
     let Ok(projected) = engine.project_planning(&chooser) else { return Ok(()) };
+    // The planner values forecasts from the lean view: what it reads there must equal the full view.
+    let lean = engine.project_holdings(&chooser)?;
+    if ["factions", "cards", "diplomaticRules", "states"].iter().any(|key| lean.get(*key) != projected.get(*key)) {
+        return failed("the lean view the planner values forecasts from differs from the full view");
+    }
     // Views read only a few parts of the state as JSON; leaving out one they need would change them.
     if engine.project(&chooser).ok() != engine.project_with(&chooser, &engine.state.to_value()?).ok() {
         return failed("a view built from the parts of the state it reads differs from one built from all of it");
@@ -4479,6 +4484,33 @@ fn the_released_player_denies_a_rival_conflict_it_can_stop() -> Fallible<()> {
     // A rival's conflict that fails gives it nothing; 3 Intrigue beats its 2 support, 1 does not.
     assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 3)), None)?.1, json!(["oppose:a:c1"]), "can stop it");
     assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 1)), None)?.1, json!(["pass"]), "cannot stop it");
+    Ok(())
+}
+
+#[test]
+fn the_released_player_lets_a_conflict_that_serves_everyone_pass() -> Fallible<()> {
+    // Shining Beacon in Space (owner:1354): Babylon 5 and the Vorlons gain 1 influence each, the initiator a Vorlon Mark.
+    let choice = |card: &str, target: &str, support: u32, babylon: u32, vorlon: u32, deck: &str| -> Fallible<Value> {
+        let mut view = ghost_ship_view(target, 30);
+        *view.pointer_mut("/cards/0/definitionId").ok_or("the conflict card")? = json!(card);
+        *view.pointer_mut("/conflicts/0/currentStrength/support").ok_or("its support")? = json!(support);
+        let fields = view.as_object_mut().ok_or("a view")?;
+        fields.insert("globals".into(), json!({"babylon5Influence": babylon, "vorlonInfluence": vorlon, "shadowInfluence": 4}));
+        fields.insert("ownDeckList".into(), json!({"cards": [{"definitionId": deck, "count": 1}]}));
+        Ok(planner_choice(AgentInput::new(view), None)?.1)
+    };
+    let (beacon, pact, parliament) = ("owner:1354", "owner:1008", "owner:1068");
+    let (plain, all_fronts) = ("owner:332", "owner:1036");
+    let oppose = json!(["oppose:a:c1"]);
+    assert_eq!(choice(beacon, "", 5, 4, 4, plain)?, json!(["pass"]), "Babylon 5's influence serves us too");
+    assert_eq!(choice(beacon, "", 5, 4, 4, all_fronts)?, oppose, "our On All Fronts needs Shadow Marks");
+    assert_eq!(choice(beacon, "", 5, 19, 4, plain)?, oppose, "at 20 the leader in Power wins");
+    assert_eq!(choice(beacon, "", 5, 4, 19, plain)?, oppose, "at 20 the Shadow War starts");
+    assert_eq!(choice(pact, "One and Three", 5, 4, 4, plain)?, json!(["pass"]), "a pact between others");
+    assert_eq!(choice(pact, "One and Two", 5, 4, 4, plain)?, oppose, "a pact that binds us");
+    assert_eq!(choice(parliament, "", 5, 4, 4, plain)?, json!(["pass"]), "too weak to stop attacks");
+    assert_eq!(choice(parliament, "", 10, 4, 4, plain)?, oppose, "stops our attacks for a turn");
+    assert_eq!(choice("owner:1586", "", 5, 4, 4, plain)?, oppose, "Undermine Trust lowers Babylon 5's influence");
     Ok(())
 }
 

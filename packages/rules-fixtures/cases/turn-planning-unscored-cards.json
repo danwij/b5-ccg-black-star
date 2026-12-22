@@ -1,0 +1,554 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/turn-planning-unscored-cards.test.ts",
+ "tests": [
+  {
+   "name": "turn planner tries cards the ranking cannot score > transforms Delenn with Chrysalis when nothing else is worth doing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand&definitionId^=fixture].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "play:${chrysalis}"
+     ]
+    },
+    {
+     "op": "agent",
+     "run": {
+      "seat-human": "tp"
+     },
+     "limit": 4,
+     "as": "ran"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    }
+   ],
+   "notes": [
+    "No conflict needs Delenn, the hand holds nothing else and Chrysalis is free. She gains 2 Diplomacy, 3 Leadership and four marks for good; the price is a rotation nobody else wants and a heal."
+   ]
+  },
+  {
+   "name": "turn planner tries cards the ranking cannot score > keeps to the copy it tried when Chrysalis asks which one enters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:347",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand&definitionId^=fixture].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "play:${chrysalis}"
+     ]
+    },
+    {
+     "op": "agent",
+     "run": {
+      "seat-human": "tp"
+     },
+     "limit": 4,
+     "as": "ran"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*definitionId=owner:347&zone=innerCircle]",
+     "length": 1
+    }
+   ],
+   "notes": [
+    "With two copies in hand the play asks for a pair; either copy completes the transformation."
+   ]
+  },
+  {
+   "name": "turn planner tries cards the ranking cannot score > does not play Chrysalis without the Triluminary",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${trilu}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand&definitionId^=fixture].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ],
+   "notes": [
+    "The card requires the Triluminary in play, so the play is not legal and nothing else is left to do."
+   ]
+  },
+  {
+   "name": "turn planner tries cards the ranking cannot score > keeps Level the Playing Field while there is no conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "level"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${chrysalis}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand&definitionId^=fixture].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ],
+   "notes": [
+    "It only changes who may take part in this turn's conflicts. Without one it does nothing, and the card is gone."
+   ]
+  },
+  {
+   "name": "heuristic player > searches the deck for the transformation cards, but not with an empty deck",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:345"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$seen",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[id=activate:${subject}].score",
+     "greaterThan": 0
+    },
+    {
+     "op": "set",
+     "path": "$seen.deckCounts.seat-human",
+     "value": 0
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$seen",
+     "as": "empty"
+    },
+    {
+     "op": "expect",
+     "path": "$empty[id=activate:${subject}].score",
+     "lessThan": 0
+    }
+   ],
+   "notes": [
+    "Three cards for one rotation, once a game, with no conflict waiting for Delenn. An empty deck has nothing to find."
+   ]
+  },
+  {
+   "name": "heuristic player > buys the Triluminary for a deck that can transform its ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:345"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${trilu}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "set",
+     "path": "$seen.ownDeckList",
+     "value": {
+      "factionRace": "Minbari",
+      "cards": [
+       {
+        "definitionId": "owner:234",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$seen",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[id=sponsor:${trilu}].score",
+     "greaterThan": 0
+    },
+    {
+     "op": "set",
+     "path": "$seen.ownDeckList.cards",
+     "value": [
+      {
+       "definitionId": "owner:39",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$seen",
+     "as": "plain"
+    },
+    {
+     "op": "expect",
+     "path": "$plain[id=sponsor:${trilu}].score",
+     "lessThan": 0
+    }
+   ],
+   "notes": [
+    "Chrysalis cannot be played unless the Triluminary is in play. A deck without it, and without an agenda that pays for Vorlon Marks, has no such use for its high price."
+   ]
+  }
+ ]
+}

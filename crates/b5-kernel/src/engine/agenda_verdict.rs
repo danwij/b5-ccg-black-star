@@ -188,10 +188,10 @@ impl Engine {
                     let convert: EffectOp = literal(json!({"op":"convertConflict","cardType":"aftermath","target":"conflict-target","subtypes":[]}))?;
                     self.with_conflict_benefit(&conflict_id, |engine| engine.apply_ops(&initiator, &source_id, &[convert], &[]))?;
                     let source = self.instance_mut(&source_id)?;
-                    if source.converted_card_type != Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath) {
-                        return rejected("The aftermath was not created.");
+                    // An agenda that is already locked takes no second copy; the conflict then has no effect.
+                    if source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath) {
+                        source.attached_to = Some(target_id.clone());
                     }
-                    source.attached_to = Some(target_id.clone());
                 }
                 _ => return rejected("Choose discard or aftermath."),
             }

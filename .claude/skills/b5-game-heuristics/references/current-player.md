@@ -15,6 +15,7 @@ Read on 2026-12-17 from the Rust source. Constants move: confirm one in the sour
 - When declaring, it tries up to four conflicts plus declining, each in two styles: support first and development first.
 - A line has at most 24 rounds. Live search time is the smaller of 65% of the deadline and 750 ms; self-play is untimed unless `--timed` is given.
 - **Rivals always pass or decline.** A choice a rival must make ends the line. A plan is therefore what happens if nobody answers.
+- When a decision has no plan, or the plan's next step is to pass, it tries up to four `play:`, `activate:` or `sponsor:` options that the ranking labels unmodeled (`try_offers` in `planner.rs`, `best_trial` in `planner_agent.rs`). Each is played on the rebuilt board and valued by what changed; the best one is played if it gains and beats the planned step. Agendas are left out, and an effect that needs a random or hidden card gives no value. `search.tries: 0` turns this off.
 
 ## The weights in use
 
@@ -35,6 +36,8 @@ A finished line is scored in `crates/b5-player/src/planner.rs` (`score`, `reward
 | Other card in play | 20, plus 2 per ability point |
 | In the Inner Circle | 20 more |
 | Neutralized | 40 less |
+
+A trial uses this table with `setback` (10) for a neutralized character, and adds 6 per printed ability point (`lastingAbility`), because the gain outlasts the turn.
 
 The option ranking uses its own numbers: an ordinary conflict is 30 + reward + own strength, or -10 when own strength cannot beat the printed opposition. Rivals' losses do not have one price: some places use half of an own gain (16), others 28. These are known departures from "one currency"; check both sides before comparing a search score with a ranking score.
 

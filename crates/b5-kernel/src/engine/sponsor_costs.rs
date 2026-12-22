@@ -166,7 +166,7 @@ impl Engine {
     }
 
     // ts: Engine.tensionTowardSeat
-    pub(crate) fn tension_toward_seat(&self, from: &str, to: &str) -> EngineResult<f64> {
+    pub fn tension_toward_seat(&self, from: &str, to: &str) -> EngineResult<f64> {
         let source = faction(&self.state, from)?;
         let target = faction(&self.state, to)?;
         let tensions = &self.state.tensions;

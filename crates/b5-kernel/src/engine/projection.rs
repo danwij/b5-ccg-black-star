@@ -61,6 +61,8 @@ pub(super) struct ViewParts {
     pub decisions: bool,
     /// The event log; the planner never reads it from its views, and it grows all game.
     pub log: bool,
+    /// Only the factions, the table's cards, diplomatic rules and relations.
+    pub lean: bool,
 }
 
 struct Access<'e> {
@@ -930,7 +932,7 @@ impl Engine {
     /// `project` with the state already serialized, so several views share one copy.
     pub fn project_with(&self, recipient: &str, state: &Value) -> EngineResult<Value> {
         let _reads = self.share_reads();
-        let mut view = self.project_view(recipient, state, ViewParts { replay: false, deck_knowledge: true, decisions: true, log: true })?;
+        let mut view = self.project_view(recipient, state, ViewParts { replay: false, deck_knowledge: true, decisions: true, log: true, lean: false })?;
         let monitored = self.monitored_deal_projection((recipient != "spectator").then_some(recipient))?;
         let any = ["contexts", "drafts", "contracts"]
             .iter()
@@ -949,15 +951,21 @@ impl Engine {
     /// `projectView` without deck knowledge, decisions, legal actions or the event log: the planner attaches its own.
     pub fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
         super::repeat_probe::probed!("project_planning", self.probe_point(), (recipient), super::repeat_probe::out_debug, {
-        self.project_view(recipient, &self.projected_state()?, ViewParts { replay: false, deck_knowledge: false, decisions: false, log: false })
+        self.project_view(recipient, &self.projected_state()?, ViewParts { replay: false, deck_knowledge: false, decisions: false, log: false, lean: false })
         })
+    }
+
+    /// `project_planning` without the hand, piles, conflicts, tensions, globals or pending choice:
+    /// what the planner reads to value a forecast.
+    pub fn project_holdings(&self, recipient: &str) -> EngineResult<Value> {
+        self.project_view(recipient, &self.projected_state()?, ViewParts { replay: false, deck_knowledge: false, decisions: false, log: false, lean: true })
     }
 
     // ts: Engine.projectReplay
     /// The archived view: every card face up, without decisions or legal actions.
     pub fn project_replay(&self) -> EngineResult<Value> {
         let seat = self.state.factions.first().ok_or(EngineError::Invariant("projectReplay: no faction"))?;
-        self.project_view(&seat.seat_id, &self.projected_state()?, ViewParts { replay: true, deck_knowledge: true, decisions: false, log: true })
+        self.project_view(&seat.seat_id, &self.projected_state()?, ViewParts { replay: true, deck_knowledge: true, decisions: false, log: true, lean: false })
     }
 
     // ts: Engine.projectView, inside withProjectionStatCache
@@ -1060,73 +1068,75 @@ impl Engine {
             cards.push(self.public_card(&access, card, access.reveal(card))?);
         }
         view.insert("cards".into(), Value::Array(cards));
-        let mut hand = Vec::new();
-        for card in self.projected_hand(you)? {
-            hand.push(self.public_card(&access, card, true)?);
-        }
-        view.insert("hand".into(), Value::Array(hand));
-
-        let mut hand_counts = Map::new();
-        let mut deck_counts = Map::new();
-        let mut piles = Map::new();
-        let mut discard_counts = Map::new();
-        for seat in &self.state.factions {
-            let id = seat.seat_id.as_str();
-            hand_counts.insert(id.into(), json!(self.hand(id)?.len()));
-            deck_counts.insert(id.into(), json!(self.deck(id).len()));
-            let strings = |key: &str| -> Vec<String> {
-                state
-                    .get(key)
-                    .and_then(|record| record.get(id))
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|value| value.as_str().map(str::to_owned))
-                    .collect()
-            };
-            let pile = strings("discardOrder");
-            let unknown = strings("discardUnknown");
-            let actual: Vec<&CardInstance> = self
-                .state
-                .instances
-                .values()
-                .filter(|card| zone_of(card) == "discard" && card.owner_seat == id)
-                .collect();
-            let complete = actual.len() == pile.len() && actual.iter().all(|card| pile.contains(&card.id)) && unknown.is_empty();
-            let distinct: std::collections::BTreeSet<&String> = pile.iter().chain(unknown.iter()).collect();
-            let known_top = distinct.len() == pile.len() + unknown.len()
-                && actual.len() == pile.len() + unknown.len()
-                && actual.iter().all(|card| pile.contains(&card.id) || unknown.contains(&card.id));
-            let mut entry = json!({"topToBottom": pile, "complete": complete});
-            if !complete && let Some(fields) = entry.as_object_mut() {
-                fields.insert("knownTopToBottom".into(), if known_top { json!(pile) } else { json!([]) });
+        if !parts.lean {
+            let mut hand = Vec::new();
+            for card in self.projected_hand(you)? {
+                hand.push(self.public_card(&access, card, true)?);
             }
-            piles.insert(id.into(), entry);
-            discard_counts.insert(id.into(), json!(actual.len()));
-        }
-        view.insert("opponentHandCounts".into(), Value::Object(hand_counts));
-        view.insert("deckCounts".into(), Value::Object(deck_counts));
-        view.insert("discardPiles".into(), Value::Object(piles));
-        view.insert("discardCounts".into(), Value::Object(discard_counts));
+            view.insert("hand".into(), Value::Array(hand));
 
-        let vote_id = state.pointer("/voteRound/id");
-        let mut political = Vec::new();
-        for rule in state.get("deferredPoliticalRules").and_then(Value::as_array).into_iter().flatten() {
-            if rule.get("settled") != Some(&json!(true)) {
-                political.push(json!({"id": rule.get("id"), "kind": rule.get("kind"), "actorSeat": rule.get("actor"), "turn": rule.get("turn")}));
-            }
-        }
-        for rule in state.get("councilVoteControls").and_then(Value::as_array).into_iter().flatten() {
-            let round = rule.get("roundId").filter(|round| round.as_str().is_some_and(|r| !r.is_empty()));
-            if round.is_none() || round == vote_id {
-                let mut entry = json!({"id": rule.get("id"), "kind": "council-vote", "actorSeat": rule.get("actor"), "targetSeat": rule.get("target")});
-                if let (Some(round), Some(fields)) = (rule.get("roundId"), entry.as_object_mut()) {
-                    fields.insert("voteId".into(), round.clone());
+            let mut hand_counts = Map::new();
+            let mut deck_counts = Map::new();
+            let mut piles = Map::new();
+            let mut discard_counts = Map::new();
+            for seat in &self.state.factions {
+                let id = seat.seat_id.as_str();
+                hand_counts.insert(id.into(), json!(self.hand(id)?.len()));
+                deck_counts.insert(id.into(), json!(self.deck(id).len()));
+                let strings = |key: &str| -> Vec<String> {
+                    state
+                        .get(key)
+                        .and_then(|record| record.get(id))
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|value| value.as_str().map(str::to_owned))
+                        .collect()
+                };
+                let pile = strings("discardOrder");
+                let unknown = strings("discardUnknown");
+                let actual: Vec<&CardInstance> = self
+                    .state
+                    .instances
+                    .values()
+                    .filter(|card| zone_of(card) == "discard" && card.owner_seat == id)
+                    .collect();
+                let complete = actual.len() == pile.len() && actual.iter().all(|card| pile.contains(&card.id)) && unknown.is_empty();
+                let distinct: std::collections::BTreeSet<&String> = pile.iter().chain(unknown.iter()).collect();
+                let known_top = distinct.len() == pile.len() + unknown.len()
+                    && actual.len() == pile.len() + unknown.len()
+                    && actual.iter().all(|card| pile.contains(&card.id) || unknown.contains(&card.id));
+                let mut entry = json!({"topToBottom": pile, "complete": complete});
+                if !complete && let Some(fields) = entry.as_object_mut() {
+                    fields.insert("knownTopToBottom".into(), if known_top { json!(pile) } else { json!([]) });
                 }
-                political.push(entry);
+                piles.insert(id.into(), entry);
+                discard_counts.insert(id.into(), json!(actual.len()));
             }
+            view.insert("opponentHandCounts".into(), Value::Object(hand_counts));
+            view.insert("deckCounts".into(), Value::Object(deck_counts));
+            view.insert("discardPiles".into(), Value::Object(piles));
+            view.insert("discardCounts".into(), Value::Object(discard_counts));
+
+            let vote_id = state.pointer("/voteRound/id");
+            let mut political = Vec::new();
+            for rule in state.get("deferredPoliticalRules").and_then(Value::as_array).into_iter().flatten() {
+                if rule.get("settled") != Some(&json!(true)) {
+                    political.push(json!({"id": rule.get("id"), "kind": rule.get("kind"), "actorSeat": rule.get("actor"), "turn": rule.get("turn")}));
+                }
+            }
+            for rule in state.get("councilVoteControls").and_then(Value::as_array).into_iter().flatten() {
+                let round = rule.get("roundId").filter(|round| round.as_str().is_some_and(|r| !r.is_empty()));
+                if round.is_none() || round == vote_id {
+                    let mut entry = json!({"id": rule.get("id"), "kind": "council-vote", "actorSeat": rule.get("actor"), "targetSeat": rule.get("target")});
+                    if let (Some(round), Some(fields)) = (rule.get("roundId"), entry.as_object_mut()) {
+                        fields.insert("voteId".into(), round.clone());
+                    }
+                    political.push(entry);
+                }
+            }
+            view.insert("politicalEffects".into(), Value::Array(political));
         }
-        view.insert("politicalEffects".into(), Value::Array(political));
         let mut rules = Vec::new();
         for rule in state.get("pairConflictRules").and_then(Value::as_array).into_iter().flatten() {
             let cease = text(rule.get("kind")) == Some("cease-fire");
@@ -1152,22 +1162,24 @@ impl Engine {
             rules.push(Value::Object(entry));
         }
         view.insert("diplomaticRules".into(), Value::Array(rules));
-        let mut conflicts = Vec::new();
-        for conflict in &self.state.conflicts {
-            conflicts.push(self.project_conflict(&access, conflict)?);
+        if !parts.lean {
+            let mut conflicts = Vec::new();
+            for conflict in &self.state.conflicts {
+                conflicts.push(self.project_conflict(&access, conflict)?);
+            }
+            view.insert("conflicts".into(), Value::Array(conflicts));
+            copy(&mut view, "civilWarRaces", state);
+            let tensions: Vec<Value> = self
+                .state
+                .tensions
+                .iter()
+                .map(|(key, value)| {
+                    let mut parts = key.split("->");
+                    json!({"from": parts.next(), "to": parts.next(), "value": value})
+                })
+                .collect();
+            view.insert("tensions".into(), Value::Array(tensions));
         }
-        view.insert("conflicts".into(), Value::Array(conflicts));
-        copy(&mut view, "civilWarRaces", state);
-        let tensions: Vec<Value> = self
-            .state
-            .tensions
-            .iter()
-            .map(|(key, value)| {
-                let mut parts = key.split("->");
-                json!({"from": parts.next(), "to": parts.next(), "value": value})
-            })
-            .collect();
-        view.insert("tensions".into(), Value::Array(tensions));
         let mut states = Vec::new();
         for relation in &self.state.relations {
             let r = to_json(relation)?;
@@ -1179,6 +1191,9 @@ impl Engine {
             states.push(json!({"id": r.get("id"), "kind": r.get("kind"), "parties": r.get("parties"), "active": active}));
         }
         view.insert("states".into(), Value::Array(states));
+        if parts.lean {
+            return Ok(Value::Object(view));
+        }
         let mut globals = Map::new();
         globals.insert("babylon5Influence".into(), num(self.effective_babylon_influence()?.0));
         copy(&mut globals, "shadowInfluence", state);

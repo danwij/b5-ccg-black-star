@@ -367,6 +367,8 @@ pub struct CommandContext {
     /// A planning command read a draw pile: TypeScript's `deck` throws there. `deck` cannot
     /// fail here, so the planner checks this after each command.
     pub crossed_deck: Cell<bool>,
+    /// A conflict forecast (`forecast_outcome`) stops before the aftermath window and the next conflict.
+    pub(crate) outcome_boundary: bool,
     /// ts: Engine.filteringPlanning: one scratch activation's deferred draw bundle.
     pub(crate) imperial_filtering_source: Option<String>,
     pub(crate) imperial_filtering_amounts: Option<(f64, f64)>,

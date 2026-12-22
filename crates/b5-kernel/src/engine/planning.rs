@@ -1,10 +1,11 @@
 //! What the engine offers a turn planner (`b5-player`): the limits on a simulated engine and the
 //! forecast steps that have no command of their own.
 
-use super::{Engine, error::EngineError};
+use super::{Engine, error::EngineError, what_if::PriorityDraws};
 use crate::model::{CardInstance, ConflictState, ConflictStateStatus};
 use serde::Serialize;
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 
 /// What TypeScript's `fork` patches onto a simulated engine.
 #[derive(Debug, Clone, PartialEq)]
@@ -28,6 +29,7 @@ pub struct Sponsorship {
 impl Engine {
     /// The forecast's resolution setup, and the conflicts in resolution order.
     pub fn forecast_resolution_start(&mut self) -> Result<Vec<String>, EngineError> {
+        self.mobilization_start_resolution()?;
         self.apply_intervention_policies()?;
         self.reconcile_resolution_psi_departure()?;
         self.resolution_order()
@@ -64,6 +66,28 @@ impl Engine {
             return Ok(true);
         }
         self.prompt_income_veto(id)
+    }
+
+    /// Scores a conflict and applies its printed effects, up to the aftermath window or the first
+    /// question. Answering that question with a command continues to the same boundary. The cards
+    /// that effects draw are counted (`forecast_draws`), up to `decks`, instead of drawn.
+    pub fn forecast_outcome(&mut self, id: &str, decks: &BTreeMap<String, i64>) -> Result<(), EngineError> {
+        self.context.outcome_boundary = true;
+        self.context.priority_draws.get_or_insert_with(|| PriorityDraws { remaining: decks.clone(), drawn: BTreeMap::new() });
+        self.score_conflict(id)?;
+        let turn = self.state.turn;
+        let conflict = self.conflict_mut(id)?;
+        conflict.status = ConflictStateStatus::Resolved;
+        conflict.resolved_turn = Some(turn);
+        if self.state.pending.is_some() {
+            return Ok(());
+        }
+        self.continue_resolved_conflict(id)
+    }
+
+    /// The cards a seat drew in this forecast.
+    pub fn forecast_draws(&self, seat: &str) -> i64 {
+        self.context.priority_draws.as_ref().and_then(|draws| draws.drawn.get(seat).copied()).unwrap_or(0)
     }
 
     pub fn forecast_resolved(&mut self, id: &str) -> Result<(), EngineError> {
