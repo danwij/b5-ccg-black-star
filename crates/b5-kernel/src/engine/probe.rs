@@ -1526,7 +1526,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 deck_knowledge: arguments.optional_parsed(2)?.unwrap_or(true),
                 decisions: arguments.optional_parsed(3)?.unwrap_or(true),
                 log: true,
-                lean: false,
             };
             let state = serde_json::to_value(&engine.state).map_err(ProbeError::Result)?;
             json(engine.project_view(arguments.text(0)?, &state, parts)?)
@@ -4082,7 +4081,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(
                 effects
                     .iter()
-                    .map(|(source, effect)| serde_json::json!({ "source": source, "effect": effect }))
+                    .map(|(source, effect)| serde_json::json!({ "source": source, "effect": **effect }))
                     .collect::<Vec<_>>(),
             )
         }

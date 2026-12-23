@@ -36,14 +36,22 @@ pub struct ConflictRef {
     pub r#type: String,
 }
 
+/// SHA-256 of a text that is only compared, kept instead of the text to save memory.
+pub type Digest = [u8; 32];
+
+pub(crate) fn digest(text: impl AsRef<[u8]>) -> Digest {
+    use sha2::Digest as _;
+    sha2::Sha256::digest(text).into()
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlanStep {
     pub kind: String,
     pub option_ids: Vec<String>,
     pub conflicts: Vec<ConflictRef>,
-    pub expected_board: String,
-    pub expected_rules: String,
+    pub expected_board: Digest,
+    pub expected_rules: Digest,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -331,6 +339,27 @@ pub(crate) fn rule_key(packet: &Value) -> String {
 /// The action that plays a conflict from hand as our first action.
 const FIRST_CONFLICT: &str = "drakh-first-conflict:";
 
+/// The conflict rules that only say how it starts, whom it targets, who may join or what its margin pays.
+const STRENGTH_RULES: [&str; 36] = [
+    "conflictType", "resolveFirst", "resolveLast", "rewardMargin", "multiSide", "war", "automaticOpposition", "onWin",
+    "onLose", "winMarginOps", "validateTargetEntries", "targetFaction", "targetCharacter", "targetLocation",
+    "targetAssetTypes", "targetAnyInPlay", "targetAgenda", "targetFleet", "targetAnyRace", "targetlessMilitary",
+    "discardUnlessConverted", "chooseAlternateParticipation", "allowAlternateParticipation", "allowAlternateOpposition",
+    "unrestrictedParticipation", "requireFactionMarks", "initiationCost", "firstActionOnly", "oncePerPlayerGame",
+    "uniqueIfWon", "onInitiateAmbassadorMarks", "bonusGainInfluenceIfWonBy", "discardConflictTargetIfWonBy",
+    "forbidSustainIfWon", "targetConflictIncome", "printedInfluenceOnly",
+];
+
+/// Whether two sides' strengths alone decide the conflict, whoever adds them.
+/// shortcut: reads the conflict's own rule only; if a card in play ever pays for who takes part, try every card.
+fn strength_decides(behavior_id: &str) -> bool {
+    let Ok(Some(behavior)) = b5_kernel::engine::content::get_behavior(Some(behavior_id)) else { return false };
+    let Some(rule) = behavior.conflict.as_ref().filter(|rule| !rule.multi_side) else { return false };
+    serde_json::to_value(rule).is_ok_and(|rule| {
+        rule.as_object().is_some_and(|rule| rule.iter().all(|(key, value)| value.is_null() || STRENGTH_RULES.contains(&key.as_str())))
+    })
+}
+
 /// The answers one conflict's forecast may try.
 const OUTCOME_ANSWERS: u32 = 16;
 /// The answers one unscored card's trial may try.
@@ -460,8 +489,8 @@ impl Budget {
 struct Reads {
     view: Option<Arc<Value>>,
     ranking: Option<Arc<Vec<Scored>>>,
-    board: Option<String>,
-    rules: Option<String>,
+    board: Option<Digest>,
+    rules: Option<Digest>,
     /// A finished victory forecast and the expansions it spent.
     forecast: Option<(Option<bool>, u32)>,
     /// The view's conflicts, for `record`; kept when the view is dropped.
@@ -542,16 +571,14 @@ fn fighting(view: &Value, seat: &FactionState, rival: &FactionState) -> f64 {
 struct Known {
     version: i64,
     /// Of the state without its receipts: they are keyed by command id, and only `apply` reads them.
-    digest: [u8; 32],
+    digest: Digest,
     sandbox: Option<Sandbox>,
     reads: Reads,
 }
 
 /// SHA-256 of the state's JSON form.
-fn state_digest(state: &MatchState) -> Work<[u8; 32]> {
-    use sha2::{Digest, Sha256};
-    let bytes = state.to_json().map_err(|error| Stop::Failed(error.to_string()))?;
-    Ok(Sha256::digest(&bytes).into())
+fn state_digest(state: &MatchState) -> Work<Digest> {
+    Ok(digest(state.to_json().map_err(|error| Stop::Failed(error.to_string()))?))
 }
 
 /// One simulated engine; `known` indexes the reads of its current state.
@@ -599,8 +626,8 @@ struct Search<'a> {
     recipient: String,
     initial_conflicts: HashSet<String>,
     initial_version: i64,
-    bound_board: String,
-    bound_rules: String,
+    bound_board: Digest,
+    bound_rules: Digest,
     budget: Budget,
     best: Option<TurnPlan>,
     unsupported: BTreeMap<String, u32>,
@@ -864,9 +891,9 @@ impl Search<'_> {
         Ok(ranked)
     }
 
-    fn board(&mut self, world: &mut World) -> Work<String> {
+    fn board(&mut self, world: &mut World) -> Work<Digest> {
         if let Some(board) = &self.reads(world)?.board {
-            return Ok(board.clone());
+            return Ok(*board);
         }
         let view = self.project(world)?;
         let generations = world
@@ -877,16 +904,16 @@ impl Search<'_> {
             .map(|card| (card.id.clone(), card.entry_generation as f64))
             .collect();
         let started = Instant::now();
-        let board = board_key(&view, generations);
+        let board = digest(board_key(&view, generations));
         self.phases.key_ms += millis(started);
-        self.reads(world)?.board = Some(board.clone());
+        self.reads(world)?.board = Some(board);
         self.drop_settled_view(world)?;
         Ok(board)
     }
 
-    fn rules(&mut self, world: &mut World) -> Work<String> {
+    fn rules(&mut self, world: &mut World) -> Work<Digest> {
         if let Some(rules) = &self.reads(world)?.rules {
-            return Ok(rules.clone());
+            return Ok(*rules);
         }
         self.check()?;
         let started = Instant::now();
@@ -898,10 +925,10 @@ impl Search<'_> {
         self.phases.capture_ms += millis(started);
         let captured = self.engine(captured)?;
         let started = Instant::now();
-        let rules = rule_key(&captured);
+        let rules = digest(rule_key(&captured));
         self.phases.key_ms += millis(started);
         self.check()?;
-        self.reads(world)?.rules = Some(rules.clone());
+        self.reads(world)?.rules = Some(rules);
         self.drop_settled_view(world)?;
         Ok(rules)
     }
@@ -926,12 +953,12 @@ impl Search<'_> {
             self.conflicts(&mut branch.world)?
         };
         let expected_board = if bound {
-            self.bound_board.clone()
+            self.bound_board
         } else {
             self.board(&mut branch.world)?
         };
         let expected_rules = if bound {
-            self.bound_rules.clone()
+            self.bound_rules
         } else {
             self.rules(&mut branch.world)?
         };
@@ -1462,9 +1489,23 @@ impl Search<'_> {
             return Ok(None);
         };
         let (decision, actor) = (pending.decision_id.clone(), pending.chooser_seat.clone());
-        let mut best: Option<(f64, String)> = None;
+        let commit = |engine: &Engine, id: &str| -> Work<Option<Engine>> {
+            let mut committed = engine.clone();
+            let command = MatchCommand::from_value(json!({
+                "kind": "submitChoice",
+                "args": {"decisionId": decision, "optionIds": [id]},
+                "matchId": committed.state.match_id,
+                "expectedVersion": committed.state.version,
+                "commandId": format!("turn-plan-commitment-{}", committed.state.version),
+            }))
+            .map_err(|error| Stop::Failed(error.to_string()))?;
+            let random = committed.state.random_log.len();
+            let accepted = committed.apply(&actor, &command).is_ok_and(|r| r.ok) && committed.state.random_log.len() == random;
+            Ok(accepted.then_some(committed))
+        };
+        let mut offers: BTreeMap<&str, Vec<(f64, usize, &Scored)>> = BTreeMap::new();
         let mut standing: BTreeMap<&str, Option<f64>> = BTreeMap::new();
-        for offer in ranking.iter().filter(|o| o.coverage != Some("unmodeled")) {
+        for (rank, offer) in ranking.iter().enumerate().filter(|(_, o)| o.coverage != Some("unmodeled")) {
             let conflict = offer.id.rsplit(':').next().unwrap_or_default();
             let ours = world.engine.state.conflicts.iter().any(|c| c.id == conflict && c.initiator_seat == self.recipient);
             if !offer.id.starts_with(if ours { "support:" } else { "oppose:" }) {
@@ -1478,30 +1519,43 @@ impl Search<'_> {
                     now
                 }
             };
-            let Some(now) = now else { continue };
-            let mut committed = world.engine.clone();
-            let command = MatchCommand::from_value(json!({
-                "kind": "submitChoice",
-                "args": {"decisionId": decision, "optionIds": [offer.id]},
-                "matchId": committed.state.match_id,
-                "expectedVersion": committed.state.version,
-                "commandId": format!("turn-plan-commitment-{}", committed.state.version),
-            }))
-            .map_err(|error| Stop::Failed(error.to_string()))?;
-            let random = committed.state.random_log.len();
-            if !committed.apply(&actor, &command).is_ok_and(|r| r.ok) || committed.state.random_log.len() != random {
+            if now.is_none() {
                 continue;
             }
-            let then = if ours { self.own_outcome(&committed, conflict)?.unwrap_or(now) } else { self.rival_outcome(&committed, conflict)? };
-            if ours && then <= now {
-                continue;
-            }
-            let value = then - now + offer.score;
-            if value > best.as_ref().map_or(bar, |(v, _)| *v) {
-                best = Some((value, offer.id.clone()));
+            let Some(committed) = commit(&world.engine, &offer.id)? else { continue };
+            let Some(after) = committed.state.conflicts.iter().find(|c| c.id == conflict) else { continue };
+            let strength = committed.own_conflict_strength(after);
+            let lead = self.engine(strength)?.map_or(f64::NEG_INFINITY, |s| number(&s, "support") - number(&s, "opposition"));
+            offers.entry(conflict).or_default().push((if ours { lead } else { -lead }, rank, offer));
+        }
+        let mut best: Option<(f64, usize, String)> = None;
+        for (conflict, mut offers) in offers {
+            let Some(now) = standing.get(conflict).copied().flatten() else { continue };
+            // Where strength alone decides, a weaker card lands between no change and what the strongest one does.
+            let bounded = world.engine.state.conflicts.iter().any(|c| c.id == conflict && strength_decides(&c.behavior_id));
+            let mut most = f64::INFINITY;
+            offers.sort_by(|a, b| b.0.total_cmp(&a.0));
+            for (_, rank, offer) in offers {
+                let ours = offer.id.starts_with("support:");
+                let beats = |gain: f64| {
+                    let value = gain + offer.score;
+                    value > bar && best.as_ref().is_none_or(|(v, at, _)| value > *v || value == *v && rank < *at)
+                };
+                if ours && most <= 0.0 || !beats(most) {
+                    continue;
+                }
+                let Some(committed) = commit(&world.engine, &offer.id)? else { continue };
+                let then = if ours { self.own_outcome(&committed, conflict)?.unwrap_or(now) } else { self.rival_outcome(&committed, conflict)? };
+                let gain = then - now;
+                if bounded {
+                    most = most.min(gain.max(0.0));
+                }
+                if !(ours && gain <= 0.0) && beats(gain) {
+                    best = Some((gain + offer.score, rank, offer.id.clone()));
+                }
             }
         }
-        let chosen = best.map(|(_, id)| id);
+        let chosen = best.map(|(_, _, id)| id);
         self.reads(world)?.commitment = Some((bar, chosen.clone()));
         Ok(chosen)
     }
@@ -2425,8 +2479,8 @@ fn begin<'a>(
         recipient,
         initial_conflicts: initial.state.conflicts.iter().map(|c| c.id.clone()).collect(),
         initial_version: initial.state.version,
-        bound_board: String::new(),
-        bound_rules: String::new(),
+        bound_board: Digest::default(),
+        bound_rules: Digest::default(),
         budget: Budget {
             started,
             expansions: 0,
@@ -2532,8 +2586,8 @@ pub fn plan_turn(
         Ok(begun) => begun,
         Err(status) => return stop(status),
     };
-    search.bound_board = board_key(view, start.generations.clone());
-    search.bound_rules = rule_key(&start.rules);
+    search.bound_board = digest(board_key(view, start.generations.clone()));
+    search.bound_rules = digest(rule_key(&start.rules));
     if request.elapsed(started) >= deadline {
         return stop("deadline");
     }
@@ -2727,6 +2781,15 @@ pub fn plan_turn(
 #[cfg(test)]
 mod key_tests {
     use super::*;
+
+    #[test]
+    fn only_plain_conflicts_are_decided_by_strength() {
+        assert!(strength_decides("conflict.aggressive-action"));
+        // Racial Diplomacy doubles at its resolution; ranked sides; a rule of its own.
+        for other in ["conflict.test-their-mettle", "conflict.prey-on-the-weak", "conflict.euphrates-treaty", "unknown"] {
+            assert!(!strength_decides(other), "{other}");
+        }
+    }
 
     // The JSON-building keys these replace, kept to prove the strings are the same.
 fn board_key_json(view: &Value, mut generations: Vec<(String, f64)>) -> String {

@@ -703,10 +703,25 @@ fn seat_reads_match(engine: &Engine) -> Step<()> {
     }
     let chooser = pending.chooser_seat.clone();
     let Ok(projected) = engine.project_planning(&chooser) else { return Ok(()) };
-    // The planner values forecasts from the lean view: what it reads there must equal the full view.
-    let lean = engine.project_holdings(&chooser)?;
-    if ["factions", "cards", "diplomaticRules", "states"].iter().any(|key| lean.get(*key) != projected.get(*key)) {
-        return failed("the lean view the planner values forecasts from differs from the full view");
+    // The planner values forecasts from a lighter view: what it reads there must equal the full view.
+    let held = engine.project_holdings(&chooser)?;
+    let list = |view: &Value, key: &str| view.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
+    let in_play = |card: &Value| matches!(card.get("zone").and_then(Value::as_str), Some("support" | "innerCircle" | "agenda"));
+    // Order aside: the planner adds the entries up, and the full view moves cards being inspected.
+    let same = |read: Vec<Value>, full: Vec<Value>, keys: &[&str]| {
+        let picked = |entries: Vec<Value>| {
+            let mut texts: Vec<String> = entries.iter().map(|entry| json!(keys.iter().map(|key| entry.get(*key)).collect::<Vec<_>>()).to_string()).collect();
+            texts.sort();
+            texts
+        };
+        picked(read) == picked(full)
+    };
+    let cards = list(&projected, "cards").into_iter().filter(in_play).collect();
+    if !same(list(&held, "factions"), list(&projected, "factions"), &["seatId", "influenceRating", "availableInfluence", "power"])
+        || !same(list(&held, "cards"), cards, &["controllerSeat", "zone", "primaryType", "neutralized", "normalDamage", "severeDamage", "abilities"])
+        || ["diplomaticRules", "states"].iter().any(|key| held.get(*key) != projected.get(*key))
+    {
+        return failed("the view the planner values forecasts from differs from the full view");
     }
     // Views read only a few parts of the state as JSON; leaving out one they need would change them.
     if engine.project(&chooser).ok() != engine.project_with(&chooser, &engine.state.to_value()?).ok() {

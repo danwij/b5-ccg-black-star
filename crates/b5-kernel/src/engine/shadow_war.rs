@@ -1,7 +1,7 @@
 //! The Shadow War threshold and the checks that start the war or record Babylon 5's milestone.
 
-use super::{Engine, blanking::Reader, error::EngineResult};
-use crate::model::{CardInstance, EnhancementBehavior, ShadowOrVorlon, ZoneName, js};
+use super::{Engine, blanking::{Reader, SharedEnhancement}, error::EngineResult};
+use crate::model::{CardInstance, ShadowOrVorlon, ZoneName, js};
 use std::borrow::Cow;
 
 impl<'a> Reader<'a> {
@@ -10,7 +10,7 @@ impl<'a> Reader<'a> {
     /// the Inner Circle, and (where the effect asks for one) enhancing a faction.
     pub(crate) fn uncached_table_enhancements(
         &self,
-    ) -> EngineResult<Vec<(&'a CardInstance, Cow<'static, EnhancementBehavior>)>> {
+    ) -> EngineResult<Vec<(&'a CardInstance, SharedEnhancement)>> {
         let mut effects = Vec::new();
         for source in self.active_stat_sources() {
             if !matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle) || source.neutralized || source.face_down {
@@ -20,8 +20,8 @@ impl<'a> Reader<'a> {
                 continue;
             };
             let effect = match self.content.behavior(&self.state.manifest.ruleset_id, definition)? {
-                Some(Cow::Borrowed(behavior)) => behavior.enhancement.as_deref().map(Cow::Borrowed),
-                Some(Cow::Owned(behavior)) => behavior.enhancement.map(|enhancement| Cow::Owned(*enhancement)),
+                Some(Cow::Borrowed(behavior)) => behavior.enhancement.as_deref().map(SharedEnhancement::Pack),
+                Some(Cow::Owned(behavior)) => behavior.enhancement.map(|enhancement| SharedEnhancement::Built(enhancement.into())),
                 None => None,
             };
             let Some(effect) = effect else {

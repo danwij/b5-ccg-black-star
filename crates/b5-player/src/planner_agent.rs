@@ -3,7 +3,7 @@
 
 use b5_kernel::engine::{Engine, error::EngineError};
 use crate::planner::{
-    Diagnostics, PlanRequest, Trial, TurnPlan, board_key, bound_to, plan_turn, rule_key, try_offers,
+    Diagnostics, Digest, PlanRequest, Trial, TurnPlan, board_key, bound_to, digest, plan_turn, rule_key, try_offers,
 };
 use crate::agent::{
     AgentError, AgentInput, DecisionAgent, LegalPassAgent, decision_command,
@@ -65,7 +65,7 @@ pub struct TurnPlanningAgent {
     senate_payment: Option<SenatePayment>,
     /// What each unscored option gained when tried, on the board that `trial_board` keys.
     trials: HashMap<String, Option<Trial>>,
-    trial_board: (String, String),
+    trial_board: (Digest, Digest),
     /// How often each was tried this match, so that every card gets its turn.
     tried: HashMap<String, u32>,
     /// The tried option's own choices still to come.
@@ -102,7 +102,7 @@ impl TurnPlanningAgent {
             plan: None,
             senate_payment: None,
             trials: HashMap::new(),
-            trial_board: (String::new(), String::new()),
+            trial_board: Default::default(),
             tried: HashMap::new(),
             answers: VecDeque::new(),
             last_version: -1,
@@ -156,7 +156,7 @@ impl TurnPlanningAgent {
     }
 
     /// Tries the options the ranking cannot score, a few per decision, and returns the best that gains.
-    fn best_trial(&mut self, request: &PlanRequest<'_>, ranked: &[Scored], board: (String, String), until: Option<Instant>) -> Option<Trial> {
+    fn best_trial(&mut self, request: &PlanRequest<'_>, ranked: &[Scored], board: (Digest, Digest), until: Option<Instant>) -> Option<Trial> {
         if board != self.trial_board {
             self.trials.clear();
             self.trial_board = board;
@@ -350,8 +350,8 @@ impl TurnPlanningAgent {
                 && text(bound, "manifestHash") == manifest
         });
         before(return_deadline)?;
-        let key = start.map(|start| board_key(view, start.generations.clone()));
-        let rules = start.map(|start| rule_key(&start.rules));
+        let key = start.map(|start| digest(board_key(view, start.generations.clone())));
+        let rules = start.map(|start| digest(rule_key(&start.rules)));
         before(return_deadline)?;
         let mut ids = self.resolve(input);
         let urgent = ranked.iter().find(|option| {
@@ -489,18 +489,18 @@ impl TurnPlanningAgent {
         };
         let fresh = usable(self.plan.as_ref(), &ids)
             && self.plan.as_ref().and_then(|p| p.steps.first()).is_some_and(|step| {
-                key.as_deref() == Some(step.expected_board.as_str())
-                    && rules.as_deref() == Some(step.expected_rules.as_str())
+                key == Some(step.expected_board)
+                    && rules == Some(step.expected_rules)
             });
         // A plan that is still good needs no trial until it runs out.
         let idle = !fresh || ids.as_ref().is_some_and(|ids| ids.first().is_some_and(|id| id == "pass"));
-        let trial = match (&key, &rules) {
+        let trial = match (key, rules) {
             (Some(key), Some(rules)) if mine && kind == "action" && idle => {
                 let until = search_deadline.map(|at| {
                     let now = Instant::now();
                     now + at.saturating_duration_since(now).mul_f64(self.fallback.settings.search.tries_share)
                 });
-                self.best_trial(request, &ranked, (key.clone(), rules.clone()), until)
+                self.best_trial(request, &ranked, (key, rules), until)
             }
             _ => None,
         };
