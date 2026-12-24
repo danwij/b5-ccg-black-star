@@ -16,10 +16,10 @@ describe("attachment-aware row spacing", () => {
     const host = card("parent"), child = card("child", { attachedTo: host.instanceId });
     const s = state([host, child]);
     const parent = visualCardPose(s, host.instanceId, camera), attached = visualCardPose(s, child.instanceId, camera);
-    expect(attached.position.x - parent.position.x).toBeCloseTo(0.18);
+    expect(attached.position.x - parent.position.x).toBeCloseTo(0.12);
     expect(attached.position.z - parent.position.z).toBeCloseTo(0.09);
     expect(attached.position.y).toBeLessThan(parent.position.y);
-    expect(cardFootprints(s.cards).get(host.instanceId)!.right).toBeCloseTo(CARD_WIDTH / 2 + 0.18);
+    expect(cardFootprints(s.cards).get(host.instanceId)!.right).toBeCloseTo(CARD_WIDTH / 2 + 0.12);
   });
   it.each(["player", "opponent"] as const)("keeps an entire stack clear of the next character for %s", seat => {
     for (const rotated of [false, true]) {
@@ -40,8 +40,8 @@ describe("attachment-aware row spacing", () => {
     const host = card("A"), child = card("child", { attachedTo: "A", rotated: true });
     const grandchild = card("grandchild", { attachedTo: "child" });
     const footprint = cardFootprints([host, child, grandchild, card("hand", { zone: "hand", attachedTo: "A" })]).get("A")!;
-    expect(footprint.right).toBeCloseTo(0.18 + 0.09 + CARD_HEIGHT / 2);
-    expect(footprint.left).toBeCloseTo(Math.max(CARD_WIDTH / 2, CARD_HEIGHT / 2 - 0.18));
+    expect(footprint.right).toBeCloseTo(0.12 + 0.09 + CARD_HEIGHT / 2);
+    expect(footprint.left).toBeCloseTo(Math.max(CARD_WIDTH / 2, CARD_HEIGHT / 2 - 0.12));
   });
 
   it("keeps crowded stacks within the row by compressing positions", () => {
@@ -50,8 +50,30 @@ describe("attachment-aware row spacing", () => {
     const s = state(cards), footprints = cardFootprints(cards);
     const first = visualCardPose(s, "A", camera).position.x - footprints.get("A")!.left;
     const last = visualCardPose(s, "E", camera).position.x + footprints.get("E")!.right;
-    expect(last - first).toBeLessThanOrEqual(CARD_WIDTH * 8.05);
+    expect(last - first).toBeLessThanOrEqual(CARD_WIDTH * 9.351); // the row runs from the agenda's outer edge to rowRight()
     expect(visualCardPose(s, "B", camera).position.x).toBeGreaterThan(visualCardPose(s, "A", camera).position.x);
+  });
+
+  it("gathers exhausted cards of one type into one pile and keeps each one's attachments beside it", () => {
+    const ready = [card("Alpha"), card("Zulu"), card("Fleet", { primaryType: "Fleet" })];
+    const spent = [card("Bravo", { rotated: true }), card("Yankee", { rotated: true }), card("Tired Fleet", { primaryType: "Fleet", rotated: true })];
+    const attached = [card("b-1", { attachedTo: "Bravo" }), card("b-2", { attachedTo: "Bravo" })];
+    const s = state([...ready, ...spent, ...attached]);
+    const at = (id: string) => visualCardPose(s, id, camera).position;
+    // Ready characters by name, then the pile; the lone exhausted fleet stays a card of its own among the fleets.
+    expect(at("Alpha").x).toBeLessThan(at("Zulu").x);
+    expect(at("Zulu").x + CARD_WIDTH / 2).toBeLessThan(at("Bravo").x - CARD_HEIGHT / 2);
+    expect(at("Yankee").x - at("Bravo").x).toBeLessThan(CARD_HEIGHT * 0.75); // overlapping: one place, not two
+    expect(at("Yankee").y).toBeGreaterThan(at("Bravo").y);
+    expect(at("Tired Fleet").x - CARD_HEIGHT / 2).toBeGreaterThan(at("Yankee").x + CARD_HEIGHT / 2);
+    // Bravo's attachments stay with it, and the card piled on top starts past them.
+    for (const [index, child] of attached.entries()) {
+      const pose = at(child.instanceId);
+      expect(pose.x - at("Bravo").x).toBeCloseTo(0.09 * (index + 1)); // under a turned card the step runs along its short side
+      expect(pose.y).toBeLessThan(at("Bravo").y);
+      expect(at("Yankee").x - pose.x).toBeGreaterThanOrEqual(CARD_WIDTH * 0.28 - 1e-9); // a strip of it shows before the next card
+    }
+    expect(at("Yankee").x - at("Bravo").x).toBeCloseTo(CARD_WIDTH * 0.28 + 0.18);
   });
 
   it("reserves room for the ambassador's attachments before the inner circle", () => {

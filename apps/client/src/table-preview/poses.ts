@@ -74,6 +74,10 @@ const AMBASSADOR_X = -CARD_WIDTH * 1.95;
 const CIRCLE_X0 = -CARD_WIDTH * 0.2;
 const CIRCLE_PITCH = CARD_WIDTH * 1.14;
 const SUPPORT_X0 = CIRCLE_X0;
+let sideColumnFree = true;
+/** Far end of both rows of cards. The view already frames this much table on each side (see layoutCorners), so a crowded row spreads into it before any card covers another. A screen that stands its own readout in that column says so. */
+export const rowRight = (): number => CARD_WIDTH * (sideColumnFree ? 5.6 : 4.3);
+export function setSideColumnFree(free: boolean): void { sideColumnFree = free; }
 const OVERLAP_X = CARD_WIDTH * 0.28;
 const OVERLAP_Z = -CARD_HEIGHT * 0.05;
 /** Outer edge of a seat's supporting row, toward that seat's hand. */
@@ -83,7 +87,11 @@ const BOARD_NEAR_Y = -0.52;
 const BOARD_FAR_Y = 0.78;
 
 export interface FieldCard {
-  footprint?: { left: number; right: number };
+  footprint?: { left: number; right: number; layers?: number };
+  /** Exhausted: turned on its side. */
+  rotated?: boolean;
+  /** Stands for a whole pile of exhausted cards of one type; set by the layout only. */
+  pile?: boolean;
   placementArea?: string;
   instanceId: string;
   name: string;
@@ -314,6 +322,47 @@ export function fieldRegion(card: FieldCard): FieldRegion {
 
 /** Playing-field position for one card already in play. Supporting cards share a column per type. */
 export function fieldPosition(card: FieldCard, tableCards: readonly FieldCard[]): Vec3 {
+  const { row, members } = withExhaustedPiles(tableCards);
+  const member = members.get(card.instanceId);
+  if (!member) return rowPosition(card, row);
+  const base = rowPosition(member.pile, row);
+  return { x: base.x + member.x, y: base.y + member.y, z: base.z + member.z };
+}
+
+/**
+ * Exhausted cards of one type in a row gather into one pile at the end of that type, so they take one place between them.
+ * Each steps past the one below by a strip plus that card's own attachments, which stay beside it and uncovered.
+ */
+function withExhaustedPiles(tableCards: readonly FieldCard[]) {
+  const piles = new Map<string, FieldCard[]>();
+  for (const card of tableCards) {
+    const region = fieldRegion(card);
+    if (!card.rotated || (region !== "inner-circle" && region !== "supporting")) continue;
+    const key = `${region}:${card.primaryType}`;
+    piles.set(key, [...(piles.get(key) ?? []), card]);
+  }
+  const members = new Map<string, { pile: FieldCard; x: number; y: number; z: number }>();
+  const row = [...tableCards];
+  for (const cards of piles.values()) {
+    if (cards.length < 2) continue;
+    cards.sort(byFieldName);
+    let x = 0, y = 0, left = 0, right = 0;
+    const offsets = cards.map((card, index) => {
+      const offset = { x, y, z: index * OVERLAP_Z * S() };
+      left = Math.max(left, leftExtent(card) - x); right = Math.max(right, x + rightExtent(card));
+      x += OVERLAP_X * S() + Math.max(0, rightExtent(card) - leftExtent(card));
+      y += ((card.footprint?.layers ?? 0) + 1) * (CARD_THICKNESS + 0.02);
+      return offset;
+    });
+    // A footprint is in standard-size units.
+    const pile: FieldCard = { ...cards[0]!, pile: true, footprint: { left: left / S(), right: right / S() } };
+    cards.forEach((card, index) => members.set(card.instanceId, { pile, ...offsets[index]! }));
+    row.splice(row.indexOf(cards[0]!), 1, pile);
+  }
+  return { row: row.filter(card => card.pile || !members.has(card.instanceId)), members };
+}
+
+function rowPosition(card: FieldCard, tableCards: readonly FieldCard[]): Vec3 {
   const region = fieldRegion(card);
   if (region === "agenda") return pilePosition(card, tableCards, region, AGENDA_X, circleZ());
   if (region === "ambassador") return pilePosition(card, tableCards, region, ambassadorX(), circleZ());
@@ -324,7 +373,7 @@ export function fieldPosition(card: FieldCard, tableCards: readonly FieldCard[])
     const ambassador = sortedRegion(tableCards, "ambassador");
     const left = Math.max(CIRCLE_X0 - CARD_WIDTH / 2, ...ambassador.map((entry, i) =>
       ambassadorX() + i * OVERLAP_X * S() + rightExtent(entry) + CARD_WIDTH * 0.22 * S()));
-    const layout = spreadFieldRow(row, left, CIRCLE_X0 + CARD_WIDTH * 3.92, CARD_WIDTH * 0.5);
+    const layout = spreadFieldRow(row, left, rowRight(), CARD_WIDTH * 0.5);
     return {
       x: layout.x[index]!,
       y: CARD_THICKNESS / 2 + (layout.compressed ? index * (CARD_THICKNESS + 0.012) : 0),
@@ -349,7 +398,7 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
   const aftermaths = sortedRegion(tableCards, "aftermath");
   const left = Math.max(AGENDA_X - CARD_WIDTH / 2, ...aftermaths.map((entry, index) =>
     ambassadorX() + index * OVERLAP_X * S() + rightExtent(entry) + CARD_WIDTH * 0.22 * S()));
-  const layout = spreadFieldRow(row, left, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22, CARD_WIDTH * 0.4);
+  const layout = spreadFieldRow(row, left, rowRight(), CARD_WIDTH * 0.22, CARD_WIDTH * 0.4);
   if (layout.compressed) {
     // A long type-wide staircase hides nearly every face. Break it into short
     // fans so a dozen characters produce three distinct, inspectable piles.
@@ -363,7 +412,7 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
     };
     const baseWidth = (entries:FieldCard[]) => Math.max(...entries.map(leftExtent))+Math.max(...entries.map(rightExtent));
     const gaps = (piles:FieldCard[][]) => piles.slice(1).reduce((sum,entries,index)=>sum+CARD_WIDTH*S()*(entries[0].primaryType===piles[index][0].primaryType?0.14:0.22),0);
-    const available=SUPPORT_X0+CARD_WIDTH*4.5-left;
+    const available=rowRight()-left;
     let piles=chunks(4);
     if(piles.reduce((sum,entries)=>sum+baseWidth(entries),0)+gaps(piles)>available)piles=chunks(6);
     const fanSteps=piles.reduce((sum,entries)=>sum+entries.length-1,0);
@@ -372,7 +421,7 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
       left: Math.max(...entries.map((entry,index)=>leftExtent(entry)-index*fanStep)) / S(), // a footprint is in standard-size units
       right: Math.max(...entries.map((entry,index)=>rightExtent(entry)+index*fanStep)) / S(),
     } }));
-    const packed = spreadFieldRow(footprints,left,SUPPORT_X0+CARD_WIDTH*4.5,CARD_WIDTH*0.14,CARD_WIDTH*0.22);
+    const packed = spreadFieldRow(footprints,left,rowRight(),CARD_WIDTH*0.14,CARD_WIDTH*0.22);
     const pileIndex = piles.findIndex(entries=>entries.some(entry=>entry.instanceId===card.instanceId));
     if (pileIndex >= 0) {
       const index = piles[pileIndex].findIndex(entry=>entry.instanceId===card.instanceId);
@@ -438,6 +487,7 @@ function overlapped(x: number, z: number, index: number): Vec3 {
 }
 
 function byFieldName(a: FieldCard, b: FieldCard): number {
+  if (!a.pile !== !b.pile) return a.pile ? 1 : -1;
   const name = a.name.localeCompare(b.name);
   if (name !== 0) return name;
   return a.instanceId.localeCompare(b.instanceId);
