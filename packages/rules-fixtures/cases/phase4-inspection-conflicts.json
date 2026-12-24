@@ -2174,6 +2174,351 @@
       ]
     },
     {
+      "name": "Inspection conflicts > a second Statement of Position on a locked agenda creates no duplicate aftermath and the match goes on",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1395",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "lockedCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-9",
+          "from": "owner:16",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-9"
+            ],
+            "identityKey": "fixture-inspection-9",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-9",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${lockedCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${lockedCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${lockedCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${lockedCard}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${lockedCard}]"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "lock"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lockedCard}.convertedCardType",
+          "equals": "aftermath"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lockedCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1395",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "secondCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${secondCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${secondCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${secondCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${secondCard}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${secondCard}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${secondCard}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${secondCard}].id",
+          "as": "secondConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${secondConflict}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "lock"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondCard}.attachedTo",
+          "notEquals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lockedCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "agenda"
+        }
+      ]
+    },
+    {
       "name": "Inspection conflicts > discards Exposed's agenda, including a Major Agenda, at the end of the second following resolution unless that player won a conflict",
       "steps": [
         {

@@ -1,3 +1,4 @@
+import { nameFactionChoices } from "./decision-card-choices";
 import type { SeatObservation } from "@b5/rules-api";
 
 const TOGGLE = "local:selection:toggle:";
@@ -113,6 +114,7 @@ export class ChoiceSelection {
   }
 
   view(observation: SeatObservation): SelectionView {
+    observation = nameFactionChoices(observation);
     this.sync(observation);
     const pending = observation.pending, decision = pending?.decision;
     if (!pending?.youAreChooser || !decision) return observation;

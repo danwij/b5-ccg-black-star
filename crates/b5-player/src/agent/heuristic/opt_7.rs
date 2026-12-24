@@ -28,7 +28,8 @@ impl<'a> Ctx<'a> {
                 let definition = if card.at("definitionId").truthy() { self.agent.definition(card.at("definitionId").s()) } else { super::null() };
                 let useful = definition.at("printedMarks").obj().is_some_and(|marks| {
                     marks.keys().any(|mark| self.deck_entries.iter().any(|e| e.at("effect").at("agenda").at("powerPerFactionMark").at("mark").is(mark)))
-                });
+                // The transformation event needs this card in play.
+                }) || self.deck_entries.iter().any(|e| e.at("effect").at("event").at("chrysalis").truthy());
                 let duplicate = self.mine.iter().any(|c| c.at("definitionId") == card.at("definitionId"));
                 let price = quoted_min(card);
                 let score = if useful && !duplicate { 75.0 - self.spending_cost(price, true) } else { -20.0 };

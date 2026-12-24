@@ -304,4 +304,10 @@ Anla'Shok and We Die for The One. Delenn now opens Lennier / A Rising Power /
 Meditation. Rust self-play on fresh deals: the earlier list scored 5.5 of 36 games,
 this list 17.5 of 36.
 
+The later 2026-12-22 Heralds of Order revision (seed version 23) removes We Die for
+The One, Personal Protection and both Silver Tongue, and adds two You Are Not Ready
+and two Solo Flight as answers to intrigue. Delenn now opens Lennier / A Rising
+Power / Contact with Vorlons. Rust self-play on the same 72 deals: version 22 won
+27, this list 26. The computer player never played Solo Flight in those games.
+
 G'Kar (owner 565) and Captain Sheridan (owner 198) require four opening hand cards with distinct primary types. The ambassador is separate. The importer checks these exceptions by exact printing, so the other Captain Sheridan (owner 199) still requires three opening hand cards.

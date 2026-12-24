@@ -128,6 +128,17 @@ pub struct PlanValues {
     pub normal_damage: f64,
     pub severe_damage: f64,
     pub neutralized: f64,
+    /// What a conflict's effects change beside the board (`Search::holdings`). Unrest and the tension
+    /// others hold toward the seat are subtracted, as are Doom Marks; `mark` is any other mark.
+    pub unrest: f64,
+    pub tension: f64,
+    pub mark: f64,
+    pub doom_mark: f64,
+    pub hand_card: f64,
+    /// A printed ability point a tried card adds for good, as the ranking prices an upgrade, and a card
+    /// it leaves neutralized: that heals, so it costs less than the loss `neutralized` guards against.
+    pub lasting_ability: f64,
+    pub setback: f64,
 }
 
 impl Default for PlanValues {
@@ -148,6 +159,13 @@ impl Default for PlanValues {
             normal_damage: 5.0,
             severe_damage: 7.0,
             neutralized: 40.0,
+            unrest: 12.0,
+            tension: 4.0,
+            mark: 4.0,
+            doom_mark: 5.0,
+            hand_card: 10.0,
+            lasting_ability: 6.0,
+            setback: 10.0,
         }
     }
 }
@@ -163,11 +181,14 @@ pub struct SearchLimits {
     /// A timed search stops at this share of the decision deadline, and at this many milliseconds.
     pub deadline_share: f64,
     pub deadline_ms: f64,
+    /// Unscored cards tried on a private copy in one decision, and the search time they may take.
+    pub tries: usize,
+    pub tries_share: f64,
 }
 
 impl Default for SearchLimits {
     fn default() -> Self {
-        Self { declarations: 4, rounds: 24, deadline_share: 0.65, deadline_ms: 750.0 }
+        Self { declarations: 4, rounds: 24, deadline_share: 0.65, deadline_ms: 750.0, tries: 4, tries_share: 0.2 }
     }
 }
 
@@ -197,6 +218,9 @@ impl PlayerSettings {
         }
         if !(search.deadline_share > 0.0 && search.deadline_share <= 0.9 && search.deadline_ms > 0.0) {
             return Err("player settings: deadlineShare must be above 0 and at most 0.9, and deadlineMs above 0".to_owned());
+        }
+        if search.tries > 20 || !(0.0..=0.5).contains(&search.tries_share) {
+            return Err("player settings: tries must be 0 to 20 and triesShare 0 to 0.5".to_owned());
         }
         Ok(settings)
     }
@@ -232,6 +256,7 @@ mod tests {
             r#"{"factors": {"rewardDenial": 5}}"#,
             r#"{"search": {"rounds": 0}}"#,
             r#"{"search": {"deadlineShare": 1.5}}"#,
+            r#"{"search": {"triesShare": 0.9}}"#,
             r#"{"plan": {"power": null}}"#,
         ] {
             assert!(PlayerSettings::parse(text).is_err(), "{text}");

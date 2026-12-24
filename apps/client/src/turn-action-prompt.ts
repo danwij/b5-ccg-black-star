@@ -1,6 +1,6 @@
 import type { LegalDecisionDescription, SeatObservation } from "@b5/rules-api";
 import { actionReferencesCard, answersAreCards, cardTargetOption } from "./card-actions";
-import { sortDecisionCardChoices } from "./decision-card-choices";
+import { choiceFaction, sortDecisionCardChoices } from "./decision-card-choices";
 import { choiceIsSelected, TAKE_BACK } from "./choice-selection";
 import { conflictPlaques, CONFLICT_DETAILS_PREFIX } from "./conflict-briefing";
 
@@ -120,7 +120,9 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const actions = inspectedChoices?.length ? offered.map(action => {
     const card = inspectedChoices.find(choice => choice.optionId === action.id)?.card;
     return card && !card.hidden ? { ...action, viewRef: card.viewRef, showFace: true } : action;
-  }) : hasConflictDetails ? offered : sideChoices(observation, offered) ?? sortDecisionCardChoices(observation, offered);
+  }) : hasConflictDetails ? offered : sideChoices(observation, offered) ?? sortDecisionCardChoices(observation, offered)
+    // A faction is recognised by its ambassador, so the answer shows that card.
+    .map(action => action.viewRef && !decision?.conflictId && !decision?.borderRaidTargets && choiceFaction(observation, action.id) ? { ...action, showFace: true } : action);
   if (!actions.length && !(discard && commit)) return null;
   const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];

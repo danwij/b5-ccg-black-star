@@ -9410,6 +9410,760 @@
           "absent": true
         }
       ]
+    },
+    {
+      "name": "Subtle Influences won by 22 still asks its adjustments after Be Seeing You answers decline R1",
+      "steps": [
+        {
+          "op": "base",
+          "base": "fixture/ongoing-twenty-fixtures/serviceSetup/0cd692f934bf1815"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1157",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.psionic-pacification"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1418",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.subtle-influences"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1446",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "aftermath.taking-sides"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1501",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.path-of-conquest"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1458",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.telepath-colony"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.politics-resolution-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "politics-resolution-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.politics-resolution-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.politics-resolution-pause",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "humanIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "declare:${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[-1].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.subtle-teep",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "subtle-teep",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 11,
+              "intrigue": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.subtle-teep",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.subtle-teep",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:125",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": false,
+            "attachedTo": "${host}"
+          },
+          "as": "seeing"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${host}:${c}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${host}:${c}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "psi:psi:full"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs.support",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "income-veto"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "continuity-rule-choice"
+        },
+        {
+          "op": "choose",
+          "option": "{\"key\":\"unrest\",\"amount\":1}"
+        },
+        {
+          "op": "choose",
+          "option": "{\"key\":\"Narn->Human\",\"amount\":-1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].support",
+          "equals": 22
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].politicsDouble",
+          "equals": [
+            {
+              "id": "${host}",
+              "generation": "${gen}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].status",
+          "equals": "resolved"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${seeing}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Subtle Influences won by 22 still asks its adjustments after Be Seeing You answers use R1",
+      "steps": [
+        {
+          "op": "base",
+          "base": "fixture/ongoing-twenty-fixtures/serviceSetup/0cd692f934bf1815"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1157",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.psionic-pacification"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1418",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.subtle-influences"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1446",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "aftermath.taking-sides"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1501",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.path-of-conquest"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1458",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.telepath-colony"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.politics-resolution-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "politics-resolution-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.politics-resolution-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.politics-resolution-pause",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "humanIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "declare:${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[-1].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.subtle-teep",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "subtle-teep",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 11,
+              "intrigue": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.subtle-teep",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.subtle-teep",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:125",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": false,
+            "attachedTo": "${host}"
+          },
+          "as": "seeing"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${host}:${c}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${host}:${c}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "psi:psi:full"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs.support",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "income-veto"
+        },
+        {
+          "op": "choose",
+          "option": "use"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "continuity-rule-choice"
+        },
+        {
+          "op": "choose",
+          "option": "{\"key\":\"unrest\",\"amount\":1}"
+        },
+        {
+          "op": "choose",
+          "option": "{\"key\":\"Narn->Human\",\"amount\":-1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].support",
+          "equals": 22
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].politicsDouble",
+          "equals": [
+            {
+              "id": "${host}",
+              "generation": "${gen}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].status",
+          "equals": "resolved"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${seeing}.zone",
+          "equals": "discard"
+        }
+      ]
     }
   ]
 }

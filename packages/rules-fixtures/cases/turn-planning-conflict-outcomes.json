@@ -65,6 +65,518 @@
       "notes": [
         "R1 conflicts: Kidnapping deals damage equal to the winning margin, so 3 points of opposition against support 6 lower the damage from 6 to 3 without stopping the win. The rival is far from victory, so only the resolved outcome makes opposing worth a ready character."
       ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > lets a rival's Humanitarian Aid that pays us resolve",
+      "steps": [
+        { "op": "for", "over": { "v": [
+          { "target": "seat-human", "babylon": 4, "answer": "^pass$" },
+          { "target": "seat-human", "babylon": 18, "answer": "^oppose:.+:aid-conflict-" },
+          { "target": "seat-narn", "babylon": 4, "answer": "^oppose:.+:aid-conflict-" }
+        ] }, "steps": [
+          { "op": "base", "base": "action/human-narn" },
+          { "op": "set", "path": "state.babylon5Influence", "value": "${v.babylon}" },
+          { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 12 },
+          { "op": "set", "path": "state.factions[seatId=seat-narn].appliedInfluence", "value": 12 },
+          { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+          { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+          { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+          { "op": "for", "over": { "c": "$held" }, "steps": [
+            { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+          ] },
+          { "op": "bind", "path": "state.instances[*zone=innerCircle||zone=support].$map:id", "as": "ready" },
+          { "op": "for", "over": { "c": "$ready" }, "steps": [
+            { "op": "set", "path": "state.instances.${c}.rotated", "value": true }
+          ] },
+          { "op": "defineCard", "id": "aid-guard", "from": "fixture.human.diplomat", "set": {
+            "name": "aid-guard", "identityKey": "aid-guard", "personalityKey": "aid-guard",
+            "printedCost": 2, "printedAbilities": { "diplomacy": 7 }, "behaviorRefsByRuleset": {}
+          } },
+          { "op": "inject", "seat": "seat-human", "definition": "aid-guard", "zone": "innerCircle", "as": "guard" },
+          { "op": "bind", "path": "state.instances[*controllerSeat=seat-narn&zone=innerCircle][0].id", "as": "enemy" },
+          { "op": "bind", "path": "state.instances.${enemy}.definitionId", "as": "enemyDefinition" },
+          { "op": "bind", "path": "catalog.${enemyDefinition}.printedAbilities.diplomacy", "default": 0, "as": "printed" },
+          { "op": "set", "path": "state.instances.${enemy}.printedDelta.diplomacy", "value": { "$add": [5, { "$mul": ["${printed}", -1] }] } },
+          { "op": "inject", "seat": "seat-narn", "definition": "owner:663", "zone": "support", "as": "aid" },
+          { "op": "serial", "as": "n" },
+          { "op": "set", "path": "state.conflicts", "value": [
+            {
+              "id": "aid-conflict-${n}", "origin": "card", "initiatorSeat": "seat-narn", "type": "diplomacy",
+              "cardInstanceId": "${aid}", "revealedCardId": null, "behaviorId": "conflict.humanitarian-aid",
+              "faceDown": false, "status": "initiated", "resolveFirst": false, "rewardMargin": null,
+              "multiSide": false, "war": false, "automaticOpposition": 0,
+              "targetLocationId": null, "targetFactionSeat": "${v.target}", "targetCardId": null,
+              "alternateParticipationAbilities": [], "participantHalfDamageSeats": [],
+              "commitments": [
+                { "instanceId": "${enemy}", "seatId": "seat-narn", "sideSeat": "seat-narn", "role": "support", "sourceAbility": "diplomacy", "asAbility": "diplomacy" }
+              ],
+              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+              "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+              "locationsCapturedIds": [], "locationsNeutralizedIds": []
+            }
+          ] },
+          { "op": "bind", "path": "state.version", "as": "version" },
+          { "op": "set", "path": "state.version", "value": { "$add": ["${version}", 1] } },
+          { "op": "set", "path": "state.pending", "value": null },
+          { "op": "invoke", "method": "turnOrder", "as": "order" },
+          { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+          { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+          { "op": "invoke", "method": "promptAction", "args": [false] },
+          { "op": "agent", "create": "tp", "kind": "turn-planning" },
+          { "op": "bind", "path": "view.seat-human", "as": "rView" },
+          { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+          { "op": "expect", "path": "$r.command.args.optionIds.0", "matches": "${v.answer}" }
+        ] }
+      ],
+      "notes": [
+        "owner:663: if successful, Babylon 5 gains 2 influence and each faction of the target race 1. Aid to our race gives us 1 and its initiator nothing, so our 7 against its 5 support is kept. It is denied when it takes Babylon 5 to 20, where the rival, ahead in Power, wins, and when it pays only its initiator."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > declares Carve Up the Galaxy, whose influence comes after scoring, over Crusade",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:297", "zone": "hand", "as": "crusade" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:205", "zone": "hand", "as": "carve" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.cruiser", "zone": "support", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${carve}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${crusade}][0].score", "equals": 90 },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${carve}][0].score", "equals": 96 }
+      ],
+      "notes": [
+        "Carve Up the Galaxy gives its winner 1 influence and one other player 1; Crusade gives only Babylon 5 influence and returns to our hand. With equal support Carve Up the Galaxy is worth more: one influence of our own against half that for the rival's, 80 for the win plus 32 less 16, against 80 plus one card, 10."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > takes the better reward of Aggressive Action",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:47", "zone": "hand", "as": "aggressive" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": {
+          "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter",
+          "printedCost": 2, "printedAbilities": { "intrigue": 6 }, "behaviorRefsByRuleset": {}
+        } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${aggressive}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${aggressive}][0].score", "equals": 122 }
+      ],
+      "notes": [
+        "Aggressive Action lets its winner gain 1 influence or take 1 from the target. The better one, 1 influence at 32, is added to a win's 80, and so is the card itself, which returns to our hand, at 10."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > expects the owner's better answer to Statement of Position",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1395", "zone": "hand", "as": "statement" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": {
+          "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter",
+          "printedCost": 2, "printedAbilities": { "intrigue": 6 }, "behaviorRefsByRuleset": {}
+        } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "inject", "seat": "seat-narn", "definition": "fixture.agenda.generate", "zone": "agenda", "as": "agenda" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${statement}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${statement}][0].score", "equals": 100 }
+      ],
+      "notes": [
+        "Statement of Position makes the agenda's owner discard it or let the conflict become an aftermath on it. The Narn keep their agenda, so the win's 80 gains our aftermath in play, 20, and not half the lost agenda's 20."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > counts the unrest Sowing Unrest gives its target",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1380", "zone": "hand", "as": "card" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": { "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter", "printedCost": 2, "printedAbilities": { "intrigue": 6 }, "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${card}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${card}][0].score", "equals": 86 }
+      ],
+      "notes": [
+        "Sowing Unrest raises the target's unrest by 1, and we have no Shadow Marks for more. The win's 80 gains half of one unrest at 12."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > counts every Destiny Mark of Fate Calls",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:500", "zone": "hand", "as": "card" },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].id", "as": "ambassador" },
+        { "op": "set", "path": "state.instances.${ambassador}.rotated", "value": true },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": { "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter", "printedCost": 2, "printedAbilities": { "diplomacy": 12 }, "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${card}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${card}][0].score", "equals": 88 }
+      ],
+      "notes": [
+        "Fate Calls gives our character one Destiny Mark and one more for each 10 of margin. The margin is 12: two marks at 4 on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > counts next turn's influence from Divide and Conquer",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:387", "zone": "hand", "as": "card" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": { "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter", "printedCost": 2, "printedAbilities": { "psi": 6 }, "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${card}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${card}][0].score", "equals": 84.5 }
+      ],
+      "notes": [
+        "For every 5 of margin we apply 1 extra influence next turn and the target spends 1 for nothing. The margin is 6: one influence to spend at 3 and half of the rival's one, on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > counts the rival card Deep Scan takes",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:327", "zone": "hand", "as": "card" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": { "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter", "printedCost": 2, "printedAbilities": { "psi": 10 }, "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${card}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${card}][0].score", "equals": 85 }
+      ],
+      "notes": [
+        "Deep Scan puts one card of the rival's hand under the draw pile for each 10 of margin. The margin is 10: half of one hand card at 10 on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > counts one adjustment of Subtle Influences for each 10 points",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1418", "zone": "hand", "as": "card" },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].id", "as": "ambassador" },
+        { "op": "set", "path": "state.instances.${ambassador}.rotated", "value": true },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": { "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter", "printedCost": 2, "printedAbilities": { "psi": 20 }, "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${card}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${card}][0].score", "equals": 90 }
+      ],
+      "notes": [
+        "For each 10 of margin Subtle Influences moves the target's unrest or one of its tensions by 1, each only once. The margin is 20: half of one unrest at 12, then one tension toward us at 4, on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > counts the cards Reign of Terror draws",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1222", "zone": "hand", "as": "card" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.cruiser", "zone": "support", "as": "supporter" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${card}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${card}][0].score", "equals": 120 }
+      ],
+      "notes": [
+        "Reign of Terror draws 2 cards at 10 and stays in play as our aftermath at 20, on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > counts only the cards our draw pile still has",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1222", "zone": "hand", "as": "card" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.cruiser", "zone": "support", "as": "supporter" },
+        { "op": "bind", "path": "state.deckOrder.seat-human.$slice:1,", "as": "pile" },
+        { "op": "for", "over": { "c": "$pile" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${card}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${card}][0].score", "equals": 110 }
+      ],
+      "notes": [
+        "Reign of Terror draws 2 cards, but only one is left: one card at 10 and our aftermath at 20 on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > cancels a rival's paying conflict with Defuse the Situation",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:340", "zone": "hand", "as": "card" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": { "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter", "printedCost": 2, "printedAbilities": { "diplomacy": 12 }, "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "inject", "seat": "seat-narn", "definition": "owner:79", "zone": "support", "as": "annex" },
+        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "enemy" },
+        { "op": "invoke", "method": "addConflict", "as": "c", "args": [{ "origin": "card", "cardInstanceId": "${annex}", "behaviorId": "conflict.annex-neutral-world", "type": "military", "initiatorSeat": "seat-narn", "war": false, "multiSide": false, "automaticOpposition": 0, "resolveFirst": false, "rewardMargin": null, "faceDown": false }] },
+        { "op": "set", "path": "state.conflicts[id=${c.id}].status", "value": "initiated" },
+        { "op": "set", "path": "state.conflicts[id=${c.id}].initiatorSeat", "value": "seat-narn" },
+        { "op": "set", "path": "state.conflicts[id=${c.id}].commitments", "value": [{ "instanceId": "${enemy}", "seatId": "seat-narn", "sideSeat": "seat-narn", "role": "support", "sourceAbility": "military", "asAbility": "military" }] },
+        { "op": "set", "path": "state.instances.${enemy}.rotated", "value": true },
+        { "op": "set", "path": "state.actionChances", "value": {} },
+        { "op": "set", "path": "state.actionOrdinal.seat-human", "value": 0 },
+        { "op": "bind", "path": "state.instances.${card}.entryGeneration", "as": "generation" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["drakh-first-conflict:${card}:${generation}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=drakh-first-conflict:${card}:${generation}][0].score", "equals": 96 }
+      ],
+      "notes": [
+        "Our ambassador alone would win with 1, but only the 12 of our supporter beats the rival's 3 support, so that Annex Neutral World does not resolve: half of the rival's 1 influence at 32 on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > takes a rival's influence with Taking Credit",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1445", "zone": "hand", "as": "card" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": { "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter", "printedCost": 2, "printedAbilities": { "diplomacy": 6 }, "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "inject", "seat": "seat-narn", "definition": "owner:79", "zone": "support", "as": "annex" },
+        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "enemy" },
+        { "op": "invoke", "method": "addConflict", "as": "c", "args": [{ "origin": "card", "cardInstanceId": "${annex}", "behaviorId": "conflict.annex-neutral-world", "type": "military", "initiatorSeat": "seat-narn", "war": false, "multiSide": false, "automaticOpposition": 0, "resolveFirst": false, "rewardMargin": null, "faceDown": false }] },
+        { "op": "set", "path": "state.conflicts[id=${c.id}].status", "value": "initiated" },
+        { "op": "set", "path": "state.conflicts[id=${c.id}].initiatorSeat", "value": "seat-narn" },
+        { "op": "set", "path": "state.conflicts[id=${c.id}].commitments", "value": [{ "instanceId": "${enemy}", "seatId": "seat-narn", "sideSeat": "seat-narn", "role": "support", "sourceAbility": "military", "asAbility": "military" }] },
+        { "op": "set", "path": "state.instances.${enemy}.rotated", "value": true },
+        { "op": "set", "path": "state.actionChances", "value": {} },
+        { "op": "set", "path": "state.actionOrdinal.seat-human", "value": 0 },
+        { "op": "bind", "path": "state.instances.${card}.entryGeneration", "as": "generation" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["drakh-first-conflict:${card}:${generation}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=drakh-first-conflict:${card}:${generation}][0].score", "equals": 128 }
+      ],
+      "notes": [
+        "Taking Credit resolves first and wins unopposed, so the 1 influence of Annex Neutral World is ours: 32 for us and half of the rival's missed 32, on the win's 80."
+      ]
+    },
+    {
+      "name": "turn planner values a conflict by its resolved outcome > declares a conflict while our own contingency is face down",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:47", "zone": "hand", "as": "aggressive" },
+        { "op": "defineCard", "id": "outcome-supporter", "from": "fixture.human.diplomat", "set": {
+          "name": "outcome-supporter", "identityKey": "outcome-supporter", "personalityKey": "outcome-supporter",
+          "printedCost": 2, "printedAbilities": { "intrigue": 6 }, "behaviorRefsByRuleset": {}
+        } },
+        { "op": "inject", "seat": "seat-human", "definition": "outcome-supporter", "zone": "innerCircle", "as": "supporter" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:158", "zone": "support", "set": { "faceDown": true } },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.substep", "value": "declare" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["declare:${aggressive}"] },
+        { "op": "expect", "path": "$r.diagnostics.attempts[*declaration=declare:${aggressive}][0].score", "equals": 122 }
+      ],
+      "notes": [
+        "Aggressive Action lets its winner gain 1 influence or take 1 from the target. The better one, 1 influence at 32, is added to a win's 80, and so is the card itself, which returns to our hand, at 10."
+      ]
     }
   ],
   "outOfScope": []

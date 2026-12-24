@@ -12,16 +12,17 @@
 use b5_kernel::engine::{Engine, NativeOffers, SeatStart, error::EngineError, planning::{Sandbox, Sponsorship}};
 use crate::agent::{
     AgentError, AgentInput, read_own_sides,
-    heuristic::{HeuristicAgent, Scored},
+    heuristic::{HeuristicAgent, Scored, UNSCORED},
     settings::PlanValues,
 };
 use b5_kernel::model::{
-    CommitmentRole, ConflictState, ConflictStateStatus, MatchCommand, MatchState, PendingChoice, PhaseName,
+    CardInstance, CardType, CommitmentRole, ConflictState, ConflictStateStatus, FactionState, MatchCommand, MatchState, PendingChoice, PhaseName,
+    TurnRuleKind, ZoneName,
     js::{self, canonical_string, locale_compare},
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -35,14 +36,22 @@ pub struct ConflictRef {
     pub r#type: String,
 }
 
+/// SHA-256 of a text that is only compared, kept instead of the text to save memory.
+pub type Digest = [u8; 32];
+
+pub(crate) fn digest(text: impl AsRef<[u8]>) -> Digest {
+    use sha2::Digest as _;
+    sha2::Sha256::digest(text).into()
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlanStep {
     pub kind: String,
     pub option_ids: Vec<String>,
     pub conflicts: Vec<ConflictRef>,
-    pub expected_board: String,
-    pub expected_rules: String,
+    pub expected_board: Digest,
+    pub expected_rules: Digest,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -72,7 +81,24 @@ pub struct TurnPlan {
     pub certified_prefix: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub continuation_boundary: Option<String>,
+    /// Rivals' conflicts that serve us at least as much as their initiators: not denied for its own sake.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub welcome: BTreeSet<String>,
     pub expansions: u32,
+}
+
+impl TurnPlan {
+    /// Whether an offer only denies a rival a conflict this plan welcomes.
+    pub fn spares(&self, offer: &Scored) -> bool {
+        denied_conflict(offer).is_some_and(|conflict| self.welcome.contains(conflict))
+    }
+}
+
+/// The rival's conflict an offer opposes for the denial or the influence swing alone.
+fn denied_conflict(offer: &Scored) -> Option<&str> {
+    let factors = offer.factors.as_ref()?;
+    let denies = offer.id.starts_with("oppose:") && (factors.get("winDenial").is_some() || factors.get("influenceSwing").is_some());
+    offer.id.rsplit(':').next().filter(|_| denies)
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -310,6 +336,79 @@ pub(crate) fn rule_key(packet: &Value) -> String {
     out
 }
 
+/// The action that plays a conflict from hand as our first action.
+const FIRST_CONFLICT: &str = "drakh-first-conflict:";
+
+/// The conflict rules that only say how it starts, whom it targets, who may join or what its margin pays.
+const STRENGTH_RULES: [&str; 36] = [
+    "conflictType", "resolveFirst", "resolveLast", "rewardMargin", "multiSide", "war", "automaticOpposition", "onWin",
+    "onLose", "winMarginOps", "validateTargetEntries", "targetFaction", "targetCharacter", "targetLocation",
+    "targetAssetTypes", "targetAnyInPlay", "targetAgenda", "targetFleet", "targetAnyRace", "targetlessMilitary",
+    "discardUnlessConverted", "chooseAlternateParticipation", "allowAlternateParticipation", "allowAlternateOpposition",
+    "unrestrictedParticipation", "requireFactionMarks", "initiationCost", "firstActionOnly", "oncePerPlayerGame",
+    "uniqueIfWon", "onInitiateAmbassadorMarks", "bonusGainInfluenceIfWonBy", "discardConflictTargetIfWonBy",
+    "forbidSustainIfWon", "targetConflictIncome", "printedInfluenceOnly",
+];
+
+/// Whether two sides' strengths alone decide the conflict, whoever adds them.
+/// shortcut: reads the conflict's own rule only; if a card in play ever pays for who takes part, try every card.
+fn strength_decides(behavior_id: &str) -> bool {
+    let Ok(Some(behavior)) = b5_kernel::engine::content::get_behavior(Some(behavior_id)) else { return false };
+    let Some(rule) = behavior.conflict.as_ref().filter(|rule| !rule.multi_side) else { return false };
+    serde_json::to_value(rule).is_ok_and(|rule| {
+        rule.as_object().is_some_and(|rule| rule.iter().all(|(key, value)| value.is_null() || STRENGTH_RULES.contains(&key.as_str())))
+    })
+}
+
+/// The answers one conflict's forecast may try.
+const OUTCOME_ANSWERS: u32 = 16;
+/// The answers one unscored card's trial may try.
+const TRIAL_ANSWERS: u32 = 96;
+
+/// What `holdings` reads of a view, projected without the planning actor, as `project` does.
+fn outcome_view(engine: &mut Engine, recipient: &str) -> Result<Value, EngineError> {
+    let planning = engine.context.planning_actor.take();
+    let view = engine.project_holdings(recipient);
+    engine.context.planning_actor = planning;
+    view
+}
+
+/// Whether a forecast drew no randomness. The planned state holds no hidden pile to read: draws are
+/// counted, and `Search::unseen_gain` values the rest.
+fn known_outcome(engine: &Engine, random: (i64, usize)) -> bool {
+    (engine.state.random_state, engine.state.random_log.len()) == random
+}
+
+/// What each seat has in a forecast, on `reward_value`'s scale.
+type Holdings = BTreeMap<String, f64>;
+
+/// What playing an unscored option gains over passing, and our answers on the way, the option first.
+#[derive(Debug, Clone)]
+pub(crate) struct Trial {
+    pub gain: f64,
+    pub answers: Vec<(String, Vec<String>)>,
+}
+
+/// One conflict's forecast resolution.
+struct Resolved {
+    before: Holdings,
+    after: Holdings,
+    /// `None` when another conflict canceled this one.
+    settled: Option<Engine>,
+    /// The conflict this one canceled.
+    canceled_target: Option<String>,
+}
+
+/// The outcome its chooser likes best, the first of equals. `None` when it loses and the chooser
+/// avoided an answer whose outcome is unknown: that one may be better.
+fn best_outcome(outcomes: Vec<(f64, Engine)>, avoided: bool) -> Option<Engine> {
+    outcomes
+        .into_iter()
+        .reduce(|best, next| if next.0 > best.0 { next } else { best })
+        .filter(|(gain, _)| !avoided || *gain >= 0.0)
+        .map(|(_, engine)| engine)
+}
+
 /// The planning guard of `deck`.
 fn known_piles(engine: &Engine) -> Work<()> {
     if engine.context.crossed_deck.get() {
@@ -390,14 +489,18 @@ impl Budget {
 struct Reads {
     view: Option<Arc<Value>>,
     ranking: Option<Arc<Vec<Scored>>>,
-    board: Option<String>,
-    rules: Option<String>,
+    board: Option<Digest>,
+    rules: Option<Digest>,
     /// A finished victory forecast and the expansions it spent.
     forecast: Option<(Option<bool>, u32)>,
     /// The view's conflicts, for `record`; kept when the view is dropped.
     conflicts: Option<Vec<ConflictRef>>,
     /// The recipient's faction entry and assets in the view, for `score`; kept when the view is dropped.
     standing: Option<(Value, f64)>,
+    /// `reward_value`, for the plans that end in this state.
+    reward: Option<f64>,
+    /// `commitment`'s answer, with the bar it cleared.
+    commitment: Option<(f64, Option<String>)>,
 }
 
 impl Reads {
@@ -431,6 +534,36 @@ pub fn standing(view: &Value, recipient: &str, worth: &PlanValues) -> (Value, f6
     (faction, Search::assets(view, recipient, worth))
 }
 
+/// How far one seat's fleets outmatch another's, at most 10 either way.
+fn military_edge(view: &Value, seat: &str, rival: &str) -> f64 {
+    let fleets = |owner: &str| -> f64 {
+        list(view, "cards")
+            .iter()
+            .filter(|c| {
+                text(c, "controllerSeat") == owner
+                    && text(c, "primaryType") == "fleet"
+                    && matches!(text(c, "zone"), "support" | "innerCircle")
+                    && c.get("neutralized") != Some(&Value::Bool(true))
+            })
+            .map(|c| c.get("abilities").map_or(0.0, |abilities| number(abilities, "military")))
+            .sum()
+    };
+    (fleets(seat) - fleets(rival)).clamp(-10.0, 10.0)
+}
+
+/// How open two seats are to fight each other: 1 at war, half less under each truce between them.
+fn fighting(view: &Value, seat: &FactionState, rival: &FactionState) -> f64 {
+    let between = |parties: &Value| {
+        let named = |f: &FactionState| {
+            parties.as_array().into_iter().flatten().filter_map(Value::as_str).any(|p| p == f.seat_id || p == f.race || p == f.faction_id)
+        };
+        named(seat) && named(rival)
+    };
+    let states = list(view, "states").iter().filter(|s| s.get("active") != Some(&Value::Bool(false)) && s.get("parties").is_some_and(between));
+    let truces = list(view, "diplomaticRules").iter().filter(|r| text(r, "kind") == "cease-fire" && r.get("pair").is_some_and(between)).count();
+    states.map(|s| match text(s, "kind") { "war" => 1.0, "non-aggression" => -0.5, _ => 0.0 }).sum::<f64>() - truces as f64 * 0.5
+}
+
 /// A state this search has read. Branches that reach the same state share its reads.
 /// It keeps a SHA-256 of the state instead of a copy, to save memory. Equal states serialize
 /// alike, so a lookup finds the same entry; two equal states whose maps hold keys in another
@@ -438,16 +571,14 @@ pub fn standing(view: &Value, recipient: &str, worth: &PlanValues) -> (Value, f6
 struct Known {
     version: i64,
     /// Of the state without its receipts: they are keyed by command id, and only `apply` reads them.
-    digest: [u8; 32],
+    digest: Digest,
     sandbox: Option<Sandbox>,
     reads: Reads,
 }
 
 /// SHA-256 of the state's JSON form.
-fn state_digest(state: &MatchState) -> Work<[u8; 32]> {
-    use sha2::{Digest, Sha256};
-    let bytes = state.to_json().map_err(|error| Stop::Failed(error.to_string()))?;
-    Ok(Sha256::digest(&bytes).into())
+fn state_digest(state: &MatchState) -> Work<Digest> {
+    Ok(digest(state.to_json().map_err(|error| Stop::Failed(error.to_string()))?))
 }
 
 /// One simulated engine; `known` indexes the reads of its current state.
@@ -489,12 +620,14 @@ struct Branch {
 struct Search<'a> {
     request: &'a PlanRequest<'a>,
     policy: &'a HeuristicAgent,
+    /// The policy's plan values; a trial prices lasting changes differently.
+    worth: PlanValues,
     view: &'a Value,
     recipient: String,
     initial_conflicts: HashSet<String>,
     initial_version: i64,
-    bound_board: String,
-    bound_rules: String,
+    bound_board: Digest,
+    bound_rules: Digest,
     budget: Budget,
     best: Option<TurnPlan>,
     unsupported: BTreeMap<String, u32>,
@@ -505,6 +638,11 @@ struct Search<'a> {
     offers: Option<(NativeOffers, bool)>,
     /// `B5_CHECK_OFFERS`: answer each branch's first choice again without the copied records.
     check_offers: bool,
+    /// `welcomes`, by conflict.
+    /// shortcut: judged once a search, at the strength first seen; judge again if later support changes who gains.
+    welcome: BTreeMap<String, bool>,
+    /// `best_target`, by the question asked: both schedules of a declaration ask it.
+    targets: HashMap<String, Option<String>>,
 }
 
 impl Search<'_> {
@@ -700,14 +838,14 @@ impl Search<'_> {
     /// and the views were about a third of that memory. What `record` and `score` read from it stays.
     fn drop_settled_view(&mut self, world: &mut World) -> Work<()> {
         let recipient = self.recipient.clone();
-        let policy = self.policy;
+        let worth = self.worth.clone();
         let reads = self.reads(world)?;
         if !reads.settled() {
             return Ok(());
         }
         if let Some(view) = reads.view.take() {
             reads.conflicts.get_or_insert_with(|| conflict_refs(&view));
-            reads.standing.get_or_insert_with(|| standing(&view, &recipient, &policy.settings.plan));
+            reads.standing.get_or_insert_with(|| standing(&view, &recipient, &worth));
         }
         Ok(())
     }
@@ -725,7 +863,7 @@ impl Search<'_> {
         if let Some(standing) = &self.reads(world)?.standing {
             return Ok(standing.clone());
         }
-        let standing = standing(&*self.project(world)?, &self.recipient, &self.policy.settings.plan);
+        let standing = standing(&*self.project(world)?, &self.recipient, &self.worth);
         self.reads(world)?.standing = Some(standing.clone());
         Ok(standing)
     }
@@ -753,9 +891,9 @@ impl Search<'_> {
         Ok(ranked)
     }
 
-    fn board(&mut self, world: &mut World) -> Work<String> {
+    fn board(&mut self, world: &mut World) -> Work<Digest> {
         if let Some(board) = &self.reads(world)?.board {
-            return Ok(board.clone());
+            return Ok(*board);
         }
         let view = self.project(world)?;
         let generations = world
@@ -766,16 +904,16 @@ impl Search<'_> {
             .map(|card| (card.id.clone(), card.entry_generation as f64))
             .collect();
         let started = Instant::now();
-        let board = board_key(&view, generations);
+        let board = digest(board_key(&view, generations));
         self.phases.key_ms += millis(started);
-        self.reads(world)?.board = Some(board.clone());
+        self.reads(world)?.board = Some(board);
         self.drop_settled_view(world)?;
         Ok(board)
     }
 
-    fn rules(&mut self, world: &mut World) -> Work<String> {
+    fn rules(&mut self, world: &mut World) -> Work<Digest> {
         if let Some(rules) = &self.reads(world)?.rules {
-            return Ok(rules.clone());
+            return Ok(*rules);
         }
         self.check()?;
         let started = Instant::now();
@@ -787,10 +925,10 @@ impl Search<'_> {
         self.phases.capture_ms += millis(started);
         let captured = self.engine(captured)?;
         let started = Instant::now();
-        let rules = rule_key(&captured);
+        let rules = digest(rule_key(&captured));
         self.phases.key_ms += millis(started);
         self.check()?;
-        self.reads(world)?.rules = Some(rules.clone());
+        self.reads(world)?.rules = Some(rules);
         self.drop_settled_view(world)?;
         Ok(rules)
     }
@@ -815,12 +953,12 @@ impl Search<'_> {
             self.conflicts(&mut branch.world)?
         };
         let expected_board = if bound {
-            self.bound_board.clone()
+            self.bound_board
         } else {
             self.board(&mut branch.world)?
         };
         let expected_rules = if bound {
-            self.bound_rules.clone()
+            self.bound_rules
         } else {
             self.rules(&mut branch.world)?
         };
@@ -1128,8 +1266,16 @@ impl Search<'_> {
                     p.kind, p.min, p.max
                 )));
             }
-            let id = self
-                .ranking(&mut branch.world)?
+            let ranked = self.ranking(&mut branch.world)?;
+            if public_target
+                && ranked.len() > 1
+                && ranked.iter().all(|r| r.reason == UNSCORED)
+                && let Some(id) = self.best_target(&branch.world.engine, &p)?
+            {
+                self.execute(branch, &[id])?;
+                continue;
+            }
+            let id = ranked
                 .iter()
                 .find(|r| r.coverage != Some("unmodeled"))
                 .map(|r| r.id.clone())
@@ -1150,9 +1296,80 @@ impl Search<'_> {
         self.check()
     }
 
+    /// The target no rule scores whose conflict, won with every ready card of ours in support, does most
+    /// for us. One we cannot win or whose outcome is unknown counts as nothing gained or lost; ties go to
+    /// a rival's card, because most effects on any card do harm. `None` when no offered card starts a conflict.
+    /// shortcut: only each seat's most valuable card is played through, try more if a cheaper card is the better target.
+    fn best_target(&mut self, engine: &Engine, asked: &PendingChoice) -> Work<Option<String>> {
+        let key = json!([asked.kind, asked.resume]).to_string();
+        if let Some(id) = self.targets.get(&key) {
+            return Ok(id.clone());
+        }
+        let mut leading: Vec<(&str, f64, &str)> = Vec::new();
+        for option in &asked.options {
+            let Some(card) = option.id.rsplit(':').next().and_then(|id| engine.state.instances.get(id)) else { continue };
+            let worth = self.target_worth(engine, card);
+            match leading.iter_mut().find(|(seat, ..)| *seat == card.controller_seat) {
+                Some(entry) if worth > entry.1 => (entry.1, entry.2) = (worth, &option.id),
+                Some(_) => {}
+                None => leading.push((&card.controller_seat, worth, &option.id)),
+            }
+        }
+        leading.sort_by_key(|(seat, ..)| *seat == self.recipient);
+        let mut best: Option<(f64, String)> = None;
+        for (_, _, target) in leading {
+            self.check()?;
+            let mut next = engine.clone();
+            self.phases.applies += 1;
+            if !Self::submit(&mut next, &[target.to_owned()], "target")? {
+                continue;
+            }
+            let ours = |c: &&ConflictState| {
+                c.initiator_seat == self.recipient && !self.initial_conflicts.contains(&c.id)
+            };
+            let Some(mut conflict) = next.state.conflicts.iter().rfind(ours).cloned() else {
+                continue;
+            };
+            conflict.status = ConflictStateStatus::Initiated;
+            conflict.face_down = false;
+            let mut support = 0.0;
+            for card in next.state.instances.values() {
+                if card.controller_seat == self.recipient
+                    && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                    && !card.rotated
+                    && !card.neutralized
+                {
+                    support += next.forecast_support_strength(card, &conflict).unwrap_or(0.0);
+                }
+            }
+            let printed = conflict.initiation_automatic_support.unwrap_or(0);
+            conflict.initiation_automatic_support = Some(printed + format!("{support:.0}").parse::<i64>().unwrap_or(0));
+            let id = conflict.id.clone();
+            if let Some(entry) = next.state.conflicts.iter_mut().find(|c| c.id == id) {
+                *entry = conflict;
+            }
+            let gain = self.own_outcome(&next, &id)?.unwrap_or(0.0);
+            if best.as_ref().is_none_or(|(most, _)| gain > *most) {
+                best = Some((gain, target.to_owned()));
+            }
+        }
+        let id = best.map(|(_, id)| id);
+        self.targets.insert(key, id.clone());
+        Ok(id)
+    }
+
+    /// What a card in play is worth to its seat, from its printed abilities.
+    fn target_worth(&self, engine: &Engine, card: &CardInstance) -> f64 {
+        let printed = engine.content.definition(&card.definition_id)
+            .map(|definition| serde_json::to_value(&definition.printed_abilities).unwrap_or_default());
+        let abilities: f64 = printed.as_ref().and_then(Value::as_object).into_iter().flatten().filter_map(|(_, v)| v.as_f64()).sum();
+        abilities * self.worth.ability
+            + if card.zone == ZoneName::InnerCircle { self.worth.inner_circle } else { 0.0 }
+            - if card.neutralized { self.worth.neutralized } else { 0.0 }
+    }
+
     fn reward_value(&mut self, engine: &Engine) -> Work<f64> {
-        let policy = self.policy;
-        let worth = &policy.settings.plan;
+        let worth = self.worth.clone();
         let mut value = 0.0;
         for conflict in self.open_conflicts(engine) {
             let strength = engine.own_conflict_strength(&conflict);
@@ -1198,118 +1415,589 @@ impl Search<'_> {
         Ok(value)
     }
 
+    /// What winning one conflict of ours as it stands is worth beyond the win; `None` when it would not win
+    /// or its outcome is unknown.
+    fn own_outcome(&mut self, engine: &Engine, id: &str) -> Work<Option<f64>> {
+        let Some(conflict) = self.open_conflicts(engine).into_iter().find(|c| c.id == id) else {
+            return Ok(None);
+        };
+        let strength = engine.own_conflict_strength(&conflict);
+        let won = self.engine(strength)?.is_some_and(|s| number(&s, "support") - number(&s, "opposition") >= number(&s, "requiredMargin"));
+        if won { self.resolved_outcome(engine, id, true) } else { Ok(None) }
+    }
+
     /// What a rival's face-up conflict does to us if it resolves as it stands: 0 when it would not win
     /// or its outcome is unknown.
     fn rival_outcome(&mut self, engine: &Engine, id: &str) -> Work<f64> {
-        let Some(conflict) = engine.state.conflicts.iter().find(|c| {
-            c.id == id && c.status == ConflictStateStatus::Initiated && c.initiator_seat != self.recipient && !c.face_down
-        }) else {
-            return Ok(0.0);
-        };
-        let strength = engine.own_conflict_strength(conflict);
-        let Some(strength) = self.engine(strength)? else {
-            return Ok(0.0);
-        };
-        if number(&strength, "support") - number(&strength, "opposition") < number(&strength, "requiredMargin") {
+        if !self.rival_wins(engine, id)? {
             return Ok(0.0);
         }
         Ok(self.resolved_outcome(engine, id, false)?.unwrap_or(0.0))
     }
 
-    /// The oppose offer whose saving on a rival's conflict, plus the ranking's own score for it (its
-    /// readiness cost), most exceeds `bar`. The greedy schedule otherwise never opposes what the
-    /// ranking scores below zero.
-    fn defense(&mut self, world: &mut World, bar: f64) -> Work<Option<String>> {
+    /// Whether a rival's face-up conflict succeeds as it stands.
+    fn rival_wins(&mut self, engine: &Engine, id: &str) -> Work<bool> {
+        let Some(conflict) = engine.state.conflicts.iter().find(|c| {
+            c.id == id && c.status == ConflictStateStatus::Initiated && c.initiator_seat != self.recipient && !c.face_down
+        }) else {
+            return Ok(false);
+        };
+        let strength = engine.own_conflict_strength(conflict);
+        Ok(self.engine(strength)?.is_some_and(|s| number(&s, "support") - number(&s, "opposition") >= number(&s, "requiredMargin")))
+    }
+
+    /// What the rivals' conflicts that succeed as they stand give the rivals, as the ranking prices opposing
+    /// them: one that profits a seat close to victory also costs us `deny_win`.
+    fn rival_gains(&mut self, engine: &Engine, held: &mut Holdings) -> Work<()> {
+        let ids: Vec<String> = engine.state.conflicts.iter().map(|c| c.id.clone()).collect();
+        let ranking = &self.policy.settings.ranking;
+        let (near, deny) = (engine.state.manifest.victory_power as f64 - ranking.rival_threat_margin, ranking.deny_win);
+        for id in ids {
+            if !self.rival_wins(engine, &id)? {
+                continue;
+            }
+            let Some(Resolved { before, after, .. }) = self.resolved_change(engine, &id)? else { continue };
+            let mut threat = false;
+            for seat in &engine.state.factions {
+                if seat.seat_id == self.recipient {
+                    continue;
+                }
+                let change = self.outcome_change(&before, &after, &seat.seat_id);
+                *held.entry(seat.seat_id.clone()).or_default() += change;
+                threat |= change > 0.0 && self.engine(engine.power_of(seat))? >= near;
+            }
+            if threat {
+                *held.entry(self.recipient.clone()).or_default() -= deny;
+            }
+        }
+        Ok(())
+    }
+
+    /// The offer that opposes a rival's conflict, or adds to our own already won one, whose gain plus the
+    /// ranking's own score for it (its readiness cost) most exceeds `bar`. The greedy schedule otherwise
+    /// never opposes what the ranking scores below zero, nor supports for a reward that grows with the margin.
+    /// shortcut: one card at a time, search pairs if rewards that need two more supporters are missed.
+    fn commitment(&mut self, world: &mut World, bar: f64) -> Work<Option<String>> {
+        // Branches reach the same state by other routes; each forecast costs a view per answer.
+        if let Some((seen, chosen)) = &self.reads(world)?.commitment
+            && *seen == bar
+        {
+            return Ok(chosen.clone());
+        }
         let ranking = self.ranking(world)?;
         let Some(pending) = world.pending() else {
             return Ok(None);
         };
         let (decision, actor) = (pending.decision_id.clone(), pending.chooser_seat.clone());
-        let mut best: Option<(f64, String)> = None;
-        for offer in ranking.iter().filter(|o| o.id.starts_with("oppose:") && o.coverage != Some("unmodeled")) {
-            let conflict = offer.id.rsplit(':').next().unwrap_or_default();
-            let now = self.rival_outcome(&world.engine, conflict)?;
-            if now >= 0.0 {
-                continue;
-            }
-            let mut opposed = world.engine.clone();
+        let commit = |engine: &Engine, id: &str| -> Work<Option<Engine>> {
+            let mut committed = engine.clone();
             let command = MatchCommand::from_value(json!({
                 "kind": "submitChoice",
-                "args": {"decisionId": decision, "optionIds": [offer.id]},
-                "matchId": opposed.state.match_id,
-                "expectedVersion": opposed.state.version,
-                "commandId": format!("turn-plan-defense-{}", opposed.state.version),
+                "args": {"decisionId": decision, "optionIds": [id]},
+                "matchId": committed.state.match_id,
+                "expectedVersion": committed.state.version,
+                "commandId": format!("turn-plan-commitment-{}", committed.state.version),
             }))
             .map_err(|error| Stop::Failed(error.to_string()))?;
-            let random = opposed.state.random_log.len();
-            if !opposed.apply(&actor, &command).is_ok_and(|r| r.ok) || opposed.state.random_log.len() != random {
+            let random = committed.state.random_log.len();
+            let accepted = committed.apply(&actor, &command).is_ok_and(|r| r.ok) && committed.state.random_log.len() == random;
+            Ok(accepted.then_some(committed))
+        };
+        let mut offers: BTreeMap<&str, Vec<(f64, usize, &Scored)>> = BTreeMap::new();
+        let mut standing: BTreeMap<&str, Option<f64>> = BTreeMap::new();
+        for (rank, offer) in ranking.iter().enumerate().filter(|(_, o)| o.coverage != Some("unmodeled")) {
+            let conflict = offer.id.rsplit(':').next().unwrap_or_default();
+            let ours = world.engine.state.conflicts.iter().any(|c| c.id == conflict && c.initiator_seat == self.recipient);
+            if !offer.id.starts_with(if ours { "support:" } else { "oppose:" }) {
                 continue;
             }
-            let value = self.rival_outcome(&opposed, conflict)? - now + offer.score;
-            if value > best.as_ref().map_or(bar, |(v, _)| *v) {
-                best = Some((value, offer.id.clone()));
+            let now = match standing.get(conflict) {
+                Some(now) => *now,
+                None => {
+                    let now = if ours { self.own_outcome(&world.engine, conflict)? } else { Some(self.rival_outcome(&world.engine, conflict)?).filter(|now| *now < 0.0) };
+                    standing.insert(conflict, now);
+                    now
+                }
+            };
+            if now.is_none() {
+                continue;
             }
+            let Some(committed) = commit(&world.engine, &offer.id)? else { continue };
+            let Some(after) = committed.state.conflicts.iter().find(|c| c.id == conflict) else { continue };
+            let strength = committed.own_conflict_strength(after);
+            let lead = self.engine(strength)?.map_or(f64::NEG_INFINITY, |s| number(&s, "support") - number(&s, "opposition"));
+            offers.entry(conflict).or_default().push((if ours { lead } else { -lead }, rank, offer));
         }
-        Ok(best.map(|(_, id)| id))
-    }
-
-    /// What resolving one conflict as it stands changes: our standing, and for our own conflict also the
-    /// rivals' losses at `rival_influence_loss`'s share of an own gain. `None` when the resolution asks a
-    /// question, draws randomness, reads a hidden pile or reaches an engine guard: the outcome is unknown.
-    fn resolved_outcome(&mut self, engine: &Engine, id: &str, ours: bool) -> Work<Option<f64>> {
-        let mut future = self.fork(engine, false)?.engine;
-        future.state.pending = None;
-        future.state.phase = PhaseName::Resolution;
-        let (random, count) = (future.state.random_state, future.state.random_log.len());
-        // Projected without the planning actor, as `project` does.
-        let view = |future: &mut Engine| {
-            let planning = future.context.planning_actor.take();
-            let projected = future.project_planning(&self.recipient);
-            future.context.planning_actor = planning;
-            projected
-        };
-        let resolve = |future: &mut Engine| -> Result<Option<(Value, Value)>, EngineError> {
-            future.forecast_resolution_start()?;
-            let before = view(future)?;
-            future.state.resolving_conflict_id = Some(id.to_owned());
-            if future.forecast_offers(id)? {
-                return Ok(None);
-            }
-            future.score_conflict(id)?;
-            future.forecast_resolved(id)?;
-            let moved = future.state.pending.is_some()
-                || future.state.random_state != random
-                || future.state.random_log.len() != count;
-            if moved || future.context.crossed_deck.get() {
-                return Ok(None);
-            }
-            Ok(Some((before, view(future)?)))
-        };
-        let resolved = resolve(&mut future);
-        self.check()?;
-        let Ok(Some((before, after))) = resolved else {
-            return Ok(None);
-        };
-        let worth = &self.policy.settings.plan;
-        let seat_worth = |view: &Value, seat: &str| {
-            let (faction, assets) = standing(view, seat, worth);
-            number(&faction, "power") * worth.power
-                + number(&faction, "influenceRating") * worth.influence_rating
-                + number(&faction, "availableInfluence") * worth.available_influence
-                + assets
-        };
-        let change = |seat: &str| seat_worth(&after, seat) - seat_worth(&before, seat);
-        let mut outcome = change(&self.recipient);
-        if ours {
-            let share = worth.rival_influence_loss / worth.reward_influence.max(1.0);
-            for faction in list(&after, "factions") {
-                let seat = text(faction, "seatId");
-                if seat != self.recipient {
-                    outcome -= share * change(seat);
+        let mut best: Option<(f64, usize, String)> = None;
+        for (conflict, mut offers) in offers {
+            let Some(now) = standing.get(conflict).copied().flatten() else { continue };
+            // Where strength alone decides, a weaker card lands between no change and what the strongest one does.
+            let bounded = world.engine.state.conflicts.iter().any(|c| c.id == conflict && strength_decides(&c.behavior_id));
+            let mut most = f64::INFINITY;
+            offers.sort_by(|a, b| b.0.total_cmp(&a.0));
+            for (_, rank, offer) in offers {
+                let ours = offer.id.starts_with("support:");
+                let beats = |gain: f64| {
+                    let value = gain + offer.score;
+                    value > bar && best.as_ref().is_none_or(|(v, at, _)| value > *v || value == *v && rank < *at)
+                };
+                if ours && most <= 0.0 || !beats(most) {
+                    continue;
+                }
+                let Some(committed) = commit(&world.engine, &offer.id)? else { continue };
+                let then = if ours { self.own_outcome(&committed, conflict)?.unwrap_or(now) } else { self.rival_outcome(&committed, conflict)? };
+                let gain = then - now;
+                if bounded {
+                    most = most.min(gain.max(0.0));
+                }
+                if !(ours && gain <= 0.0) && beats(gain) {
+                    best = Some((gain + offer.score, rank, offer.id.clone()));
                 }
             }
         }
-        Ok(Some(outcome))
+        let chosen = best.map(|(_, _, id)| id);
+        self.reads(world)?.commitment = Some((bar, chosen.clone()));
+        Ok(chosen)
+    }
+
+    /// Whether a rival's conflict that resolves as it stands gives us something, and its initiator no more.
+    /// Not when it takes a rating to 20: that can end the game or start the Shadow War. An unknown outcome is not welcome.
+    fn welcomes(&mut self, engine: &Engine, id: &str) -> Work<bool> {
+        if let Some(welcome) = self.welcome.get(id) {
+            return Ok(*welcome);
+        }
+        let initiator = engine.state.conflicts.iter().find(|c| c.id == id).map(|c| c.initiator_seat.clone());
+        let mut welcome = false;
+        if let Some(initiator) = initiator
+            && let Some(Resolved { before, after, settled: Some(settled), .. }) = self.resolved_change(engine, id)?
+        {
+            let ours = self.outcome_change(&before, &after, &self.recipient);
+            let (now, then) = (&engine.state, &settled.state);
+            let reaches = |now: i64, then: i64| now < 20 && then >= 20;
+            welcome = ours > 0.0
+                && ours >= self.outcome_change(&before, &after, &initiator)
+                && !reaches(now.babylon5_influence, then.babylon5_influence)
+                && !reaches(now.shadow_influence, then.shadow_influence)
+                && !reaches(now.vorlon_influence, then.vorlon_influence);
+        }
+        self.welcome.insert(id.to_owned(), welcome);
+        Ok(welcome)
+    }
+
+    /// What resolving one conflict as it stands changes: our holdings, and for our own conflict also the
+    /// rivals' losses at `rival_influence_loss`'s share of an own gain. Each question the resolution asks
+    /// gets its chooser's best answer. `None` when it draws randomness, asks more than `OUTCOME_ANSWERS`
+    /// can answer or reaches an engine guard: the outcome is unknown.
+    fn resolved_outcome(&mut self, engine: &Engine, id: &str, ours: bool) -> Work<Option<f64>> {
+        let Some(Resolved { before, after, settled, canceled_target }) = self.resolved_change(engine, id)? else {
+            return Ok(None);
+        };
+        let Some(settled) = settled else {
+            return Ok(Some(0.0));
+        };
+        let mut prevented = 0.0;
+        if ours && let Some(target) = canceled_target {
+            // Defuse the Situation: what the rivals would have had. `rival_outcome` counts what it spares us.
+            let mut allowed = self.fork(engine, false)?.engine;
+            allowed.state.pending = None;
+            allowed.state.phase = PhaseName::Resolution;
+            if let Some((with, _)) = self.resolved_holdings(allowed, &before, &target)? {
+                prevented = self.outcome_change(&before, &with, &self.recipient) - self.outcome_gain(&before, &with, &self.recipient);
+            }
+        }
+        let gain = prevented + if ours { self.outcome_gain(&before, &after, &self.recipient) } else { self.outcome_change(&before, &after, &self.recipient) };
+        Ok(Some(gain + if ours { self.unseen_gain(&settled, id)? } else { 0.0 }))
+    }
+
+    /// The seats' holdings before and after one conflict resolves as it stands; `None` when that is unknown.
+    fn resolved_change(&mut self, engine: &Engine, id: &str) -> Work<Option<Resolved>> {
+        let mut future = self.fork(engine, false)?.engine;
+        future.state.pending = None;
+        future.state.phase = PhaseName::Resolution;
+        let started = future.forecast_resolution_start().and_then(|_| self.holdings(&mut future));
+        self.check()?;
+        let Ok(before) = started else {
+            return Ok(None);
+        };
+        // Another conflict canceled this one, as Defuse the Situation does.
+        let canceled = |id: &str| future.state.conflicts.iter().any(|c| c.id == id && c.status == ConflictStateStatus::Canceled);
+        if canceled(id) {
+            return Ok(Some(Resolved { after: before.clone(), before, settled: None, canceled_target: None }));
+        }
+        let canceled_target = future.state.conflicts.iter().find(|c| c.id == id)
+            .and_then(|c| c.target_conflict_id.clone())
+            .filter(|target| canceled(target));
+        let Some((mut after, mut settled)) = self.resolved_holdings(future.clone(), &before, id)? else {
+            return Ok(None);
+        };
+        let mut before = before;
+        // Taking Credit: what its target conflict pays, against what it pays without this one.
+        let redirected = settled.state.conflict_income_redirects.iter().flatten()
+            .find(|redirect| redirect.canceled != Some(true) && future.state.conflict_income_redirects.iter().flatten().all(|known| known.id != redirect.id))
+            .map(|redirect| redirect.conflict_id.clone());
+        if let Some(target) = redirected {
+            settled.state.phase = PhaseName::Resolution;
+            let paid = self.resolved_holdings(settled.clone(), &after, &target)?;
+            let unpaid = self.resolved_holdings(future, &before, &target)?;
+            if let (Some((with, end)), Some((without, _))) = (paid, unpaid) {
+                (after, before, settled) = (with, without, end);
+            }
+        }
+        Ok(Some(Resolved { before, after, settled: Some(settled), canceled_target }))
+    }
+
+    /// The seats' holdings once one conflict has resolved, and the resolved state.
+    fn resolved_holdings(&mut self, mut future: Engine, before: &Holdings, id: &str) -> Work<Option<(Holdings, Engine)>> {
+        let random = (future.state.random_state, future.state.random_log.len());
+        let decks = self.view.get("deckCounts").and_then(Value::as_object).into_iter().flatten()
+            .filter_map(|(seat, count)| Some((seat.clone(), count.as_i64()?)))
+            .collect();
+        future.state.resolving_conflict_id = Some(id.to_owned());
+        let resolved = future.forecast_offers(id).and_then(|asked| if asked { Ok(false) } else { future.forecast_outcome(id, &decks).map(|()| true) });
+        self.check()?;
+        if !matches!(resolved, Ok(true)) {
+            return Ok(None);
+        }
+        let mut answers = OUTCOME_ANSWERS;
+        let Some(mut settled) = self.settled_outcome(future, before, random, &mut answers, true)? else {
+            return Ok(None);
+        };
+        let after = settled.forecast_resolved(id).and_then(|()| self.holdings(&mut settled));
+        let known = settled.state.pending.is_none() && known_outcome(&settled, random);
+        Ok(after.ok().filter(|_| known).map(|after| (after, settled)))
+    }
+
+    /// The resolution with every open question answered. Answers whose effects already differ are
+    /// compared at once. When all look alike, `follow` plays each to its end, but only once. After
+    /// that, and beyond the limit, we settle for an answer we can give; a rival's is unknown.
+    /// shortcut: a cost paid before a larger reward is judged by the cost, compare the ends if that misleads.
+    fn settled_outcome(
+        &mut self,
+        engine: Engine,
+        before: &Holdings,
+        random: (i64, usize),
+        answers: &mut u32,
+        follow: bool,
+    ) -> Work<Option<Engine>> {
+        if !known_outcome(&engine, random) {
+            return Ok(None);
+        }
+        let Some(pending) = engine.state.pending.as_ref() else {
+            return Ok(Some(engine));
+        };
+        if pending.min > 1 {
+            return Ok(None);
+        }
+        let chooser = pending.chooser_seat.clone();
+        let mut choices: Vec<Vec<String>> = pending.options.iter().map(|option| vec![option.id.clone()]).collect();
+        if pending.min == 0 {
+            choices.push(Vec::new());
+        }
+        let mut tried: Vec<(f64, Engine)> = Vec::new();
+        // We can leave an unknown answer alone while a known one pays; a rival may still give it.
+        let mut avoided = false;
+        for ids in choices {
+            let Some(left) = answers.checked_sub(1) else {
+                if chooser == self.recipient {
+                    break;
+                }
+                return Ok(None);
+            };
+            *answers = left;
+            self.check()?;
+            let mut next = engine.clone();
+            let accepted = Self::submit(&mut next, &ids, "outcome")?;
+            let held = (accepted && known_outcome(&next, random)).then(|| self.holdings(&mut next).ok()).flatten();
+            match held {
+                Some(held) => tried.push((self.outcome_gain(before, &held, &chooser), next)),
+                None if chooser == self.recipient => avoided = true,
+                None => return Ok(None),
+            }
+        }
+        let alike = tried.windows(2).all(|pair| matches!(pair, [(a, _), (b, _)] if a == b));
+        let tied = alike && tried.len() > 1 && tried.iter().any(|(_, next)| next.state.pending.is_some());
+        if tied && !follow && chooser != self.recipient {
+            return Ok(None);
+        }
+        if !tied || !follow {
+            return match best_outcome(tried, avoided) {
+                Some(next) => self.settled_outcome(next, before, random, answers, follow),
+                None => Ok(None),
+            };
+        }
+        let mut ends = Vec::new();
+        for (_, next) in tried {
+            match self.settled_outcome(next, before, random, answers, false)? {
+                Some(mut end) => {
+                    if let Ok(held) = self.holdings(&mut end) {
+                        ends.push((self.outcome_gain(before, &held, &chooser), end));
+                    }
+                }
+                None if chooser == self.recipient => avoided = true,
+                None => return Ok(None),
+            }
+        }
+        Ok(best_outcome(ends, avoided))
+    }
+
+    /// Submits an answer in a copy; `false` when the rules refuse it.
+    fn submit(engine: &mut Engine, ids: &[String], tag: &str) -> Work<bool> {
+        let Some(pending) = engine.state.pending.as_ref() else {
+            return Ok(false);
+        };
+        let chooser = pending.chooser_seat.clone();
+        let command = MatchCommand::from_value(json!({
+            "kind": "submitChoice",
+            "args": {"decisionId": pending.decision_id, "optionIds": ids},
+            "matchId": engine.state.match_id,
+            "expectedVersion": engine.state.version,
+            "commandId": format!("turn-plan-{tag}-{}", engine.state.version),
+        }))
+        .map_err(|error| Stop::Failed(error.to_string()))?;
+        Ok(engine.apply(&chooser, &command).is_ok_and(|result| result.ok))
+    }
+
+    /// The seats' holdings for a trial that began at `from`, with the wins standing now. Boosts end with the
+    /// turn, so abilities count as printed, on cards that stay; a card the trial rotated is a cost.
+    fn trial_value(&mut self, engine: &Engine, from: &Engine) -> Work<Holdings> {
+        let mut copy = engine.clone();
+        let mut held = self.holdings(&mut copy).map_err(|error| Stop::Failed(error.to_string()))?;
+        let mut value = self.reward_value(engine)?;
+        for card in engine.state.instances.values() {
+            if card.controller_seat != self.recipient || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda) {
+                continue;
+            }
+            let Some(definition) = engine.content.definition(&card.definition_id) else { continue };
+            let printed = serde_json::to_value(&definition.printed_abilities).unwrap_or_default();
+            let printed: f64 = printed.as_object().into_iter().flatten().filter_map(|(_, v)| v.as_f64()).sum();
+            // `holdings` reads the marks a card gained; its printed ones come and go with the card.
+            let marks = &definition.printed_marks;
+            let good: i64 = [marks.conspiracy, marks.destiny, marks.strife, marks.shadow, marks.vorlon].into_iter().flatten().sum();
+            value += printed * self.worth.lasting_ability + good as f64 * self.worth.mark - marks.doom.unwrap_or(0) as f64 * self.worth.doom_mark;
+            if card.rotated && from.state.instances.get(&card.id).is_some_and(|old| !old.rotated) {
+                value -= printed * self.policy.settings.plan.ability;
+            }
+        }
+        *held.entry(self.recipient.clone()).or_default() += value;
+        self.rival_gains(engine, &mut held)?;
+        Ok(held)
+    }
+
+    /// The answers a quick look follows: all of a few, the ablest of the cards in play, or else the first.
+    fn likely(engine: &Engine, mut choices: Vec<Vec<String>>) -> Vec<Vec<String>> {
+        let able = |ids: &[String]| -> Option<f64> {
+            let card = engine.state.instances.get(ids.first()?.rsplit(':').next()?)?;
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                return None;
+            }
+            let printed = serde_json::to_value(&engine.content.definition(&card.definition_id)?.printed_abilities).ok()?;
+            Some(printed.as_object()?.values().filter_map(Value::as_f64).fold(0.0, f64::max))
+        };
+        let ablest = choices.iter().enumerate()
+            .filter_map(|(index, ids)| Some((index, able(ids)?)))
+            .reduce(|best, next| if next.1 > best.1 { next } else { best });
+        match ablest {
+            Some((index, _)) => vec![choices.swap_remove(index)],
+            None if choices.len() > 4 => vec![choices.swap_remove(0)],
+            None => choices,
+        }
+    }
+
+    /// Gives one answer, then the best of our answers to every question it asks, until the next action.
+    /// Each answer is judged by a `quick` look at where it leads, and only the best is followed with care:
+    /// a card that asks for a conflict, a character, an ability and a discard has too many combinations.
+    /// Rivals are assumed to let it happen. `None` when the outcome is unknown.
+    /// shortcut: two answers that only pay together are missed when the quick look follows neither, try pairs then.
+    fn try_answers(&mut self, engine: &Engine, from: &Engine, before: &Holdings, ids: Vec<String>, quick: bool, answers: &mut u32) -> Work<Option<Trial>> {
+        self.check()?;
+        let Some(left) = answers.checked_sub(1) else {
+            return Ok(None);
+        };
+        *answers = left;
+        let Some(asked) = engine.state.pending.as_ref() else {
+            return Ok(None);
+        };
+        let step = (asked.kind.clone(), ids);
+        let ours = asked.chooser_seat == self.recipient;
+        let random = (engine.state.random_state, engine.state.random_log.len());
+        let mut next = engine.clone();
+        self.phases.applies += 1;
+        if !Self::submit(&mut next, &step.1, "trial")? || !known_outcome(&next, random) || next.context.crossed_deck.get() {
+            return Ok(None);
+        }
+        let choices: Vec<Vec<String>> = match next.state.pending.as_ref() {
+            Some(pending) if pending.kind != "action" => {
+                let has = |id: &str| pending.options.iter().any(|option| option.id == id);
+                if pending.chooser_seat != self.recipient {
+                    match ["decline", "pass"].into_iter().find(|id| has(id)) {
+                        Some(id) => vec![vec![id.to_owned()]],
+                        None => return Ok(None),
+                    }
+                } else if pending.min > 1 {
+                    return Ok(None);
+                } else {
+                    let mut choices: Vec<Vec<String>> = pending.options.iter().map(|option| vec![option.id.clone()]).collect();
+                    if pending.min == 0 {
+                        choices.push(Vec::new());
+                    }
+                    choices
+                }
+            }
+            _ => {
+                let after = self.trial_value(&next, from)?;
+                let gain = self.outcome_gain(before, &after, &self.recipient);
+                return Ok(Some(Trial { gain, answers: if ours { vec![step] } else { Vec::new() } }));
+            }
+        };
+        let asks = choices.len() > 1;
+        let mut best: Option<Trial> = None;
+        for ids in if quick { Self::likely(&next, choices) } else { choices } {
+            if let Some(trial) = self.try_answers(&next, from, before, ids, quick || asks, answers)?
+                && best.as_ref().is_none_or(|best| trial.gain > best.gain)
+            {
+                best = Some(trial);
+            }
+        }
+        // A look that asked us nothing more was already the whole way.
+        if !quick
+            && asks
+            && let Some((_, ids)) = best.as_ref().filter(|best| best.answers.len() > 1).and_then(|best| best.answers.first()).cloned()
+            && let Some(trial) = self.try_answers(&next, from, before, ids, false, answers)?
+            && best.as_ref().is_none_or(|best| trial.gain > best.gain)
+        {
+            best = Some(trial);
+        }
+        Ok(best.map(|mut trial| {
+            if ours {
+                trial.answers.insert(0, step);
+            }
+            trial
+        }))
+    }
+
+    /// What each seat has: standing and board as `score` reads them, and what `score` leaves to the
+    /// conflict that changes it (unrest, tension, marks, hands, next turn's influence, wars and truces).
+    /// Influence raises power and the influence to spend too, so those count only beyond it.
+    fn holdings(&self, engine: &mut Engine) -> Result<Holdings, EngineError> {
+        let worth = &self.worth;
+        let view = outcome_view(engine, &self.recipient)?;
+        let state = &engine.state;
+        let mut held = Holdings::new();
+        for seat in &state.factions {
+            let id = seat.seat_id.as_str();
+            let (faction, mut value) = standing(&view, id, worth);
+            let influence = number(&faction, "influenceRating");
+            value += influence * worth.reward_influence
+                + (number(&faction, "power") - influence) * worth.reward_power
+                + (number(&faction, "availableInfluence") - influence) * worth.available_influence
+                + engine.forecast_draws(id) as f64 * worth.hand_card
+                - seat.unrest as f64 * worth.unrest;
+            for rival in state.factions.iter().filter(|rival| rival.seat_id != id && !rival.eliminated) {
+                value -= engine.tension_toward_seat(&rival.seat_id, id)? * worth.tension;
+                value += military_edge(&view, id, &rival.seat_id) * fighting(&view, seat, rival);
+            }
+            // Influence for one purpose rarely buys more than one card.
+            let scheduled: i64 = seat.scheduled_influence.iter().flatten()
+                .filter(|grant| grant.turn > state.turn && grant.activated != Some(true))
+                .map(|grant| if grant.purpose.is_some() { grant.amount.min(10) } else { grant.amount })
+                .sum();
+            let owed: i64 = state.ready_payments.iter().flatten()
+                .filter(|due| due.seat_id == id && due.turn > state.turn)
+                .map(|due| due.amount)
+                .sum();
+            // Good Press: a discount on one card.
+            let discount: i64 = state.turn_rules.iter().flatten()
+                .filter(|rule| rule.kind == TurnRuleKind::GoodPress && rule.actor_seat.as_deref() == Some(id) && rule.end_turn > state.turn)
+                .map(|rule| rule.amount.unwrap_or(0).min(10))
+                .sum();
+            value += (scheduled + discount - owed) as f64 * worth.available_influence;
+            if state.exposed_deadlines.iter().flatten().any(|due| due.seat_id == id && due.done != Some(true)) {
+                value -= worth.other_card / 2.0;
+            }
+            if state.league_support_seat.as_deref() == Some(id) {
+                value += worth.hand_card;
+            }
+            held.insert(id.to_owned(), value);
+        }
+        for card in state.instances.values() {
+            let Some(value) = held.get_mut(&card.controller_seat) else { continue };
+            if card.zone == ZoneName::Hand {
+                *value += worth.hand_card;
+            }
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda) {
+                continue;
+            }
+            // A hidden agenda keeps rivals guessing.
+            if card.zone == ZoneName::Agenda && card.face_down {
+                *value += worth.mark;
+            }
+            // A conflict's printed marks count for nobody. One that stays as our enhancement after a win
+            // keeps its printed type, which `assets` leaves out.
+            if card.converted_card_type.is_none()
+                && engine.content.definition(&card.definition_id).is_some_and(|d| d.primary_type == CardType::Conflict)
+            {
+                if card.enhanced_faction_seat.as_deref() == Some(card.controller_seat.as_str()) {
+                    *value += worth.other_card;
+                }
+                continue;
+            }
+            let marks = &card.marks;
+            let good: i64 = [marks.conspiracy, marks.destiny, marks.strife, marks.shadow, marks.vorlon].into_iter().flatten().sum();
+            *value += good as f64 * worth.mark - marks.doom.unwrap_or(0) as f64 * worth.doom_mark;
+            let skips = card.ready_skips.iter().flatten().filter(|skip| skip.turn > state.turn).count();
+            *value -= skips as f64 * worth.normal_damage;
+        }
+        Ok(held)
+    }
+
+    /// What our won conflict does that the planned state cannot show: to rival hands and draw piles, and
+    /// Subtle Influences' choices, which only a command can ask.
+    fn unseen_gain(&mut self, engine: &Engine, id: &str) -> Work<f64> {
+        let Some(conflict) = engine.state.conflicts.iter().find(|c| c.id == id && c.won == Some(true)) else {
+            return Ok(0.0);
+        };
+        let rule = self.conflict_rule(&conflict.behavior_id)?;
+        let worth = &self.worth;
+        let margin = (conflict.support - conflict.opposition) as f64;
+        let on_win = |op: &str| list(&rule, "onWin").iter().find(|entry| text(entry, "op") == op);
+        let mut found = on_win("filteredDeckSearch").map_or(0.0, |op| number(op, "count"));
+        if matches!(text(&rule, "searchOutcome"), "friend" | "raid") {
+            found += 1.0;
+        }
+        let rival = conflict.target_faction_seat.as_deref().filter(|seat| *seat != self.recipient);
+        // One point of the target's unrest or tension for each 10: its unrest up, then its tension toward us down.
+        let adjusted = match text(&rule, "continuityPolicy") {
+            "subtle" if margin >= 20.0 => worth.unrest * self.rival_share() + worth.tension,
+            "subtle" if margin >= 10.0 => worth.unrest * self.rival_share(),
+            _ => 0.0,
+        };
+        let hand = rival.map_or(0.0, |seat| self.view.get("opponentHandCounts").map_or(0.0, |hands| number(hands, seat)));
+        let lost = if on_win("shuffleHandIntoDeck").is_some() {
+            hand
+        } else if text(&rule, "inspectionVerdict") == "deep-scan" {
+            (margin / 10.0).floor()
+        } else if text(&rule, "inspectionReward") == "margin-hand-discard" {
+            (margin / 5.0).floor()
+        } else {
+            0.0
+        };
+        Ok((found + lost.min(hand) * self.rival_share()) * worth.hand_card + adjusted)
+    }
+
+    /// What a rival's loss counts for, against an own gain of the same size.
+    fn rival_share(&self) -> f64 {
+        let worth = &self.worth;
+        worth.rival_influence_loss / worth.reward_influence.max(1.0)
+    }
+
+    fn outcome_change(&self, before: &Holdings, after: &Holdings, seat: &str) -> f64 {
+        after.get(seat).unwrap_or(&0.0) - before.get(seat).unwrap_or(&0.0)
+    }
+
+    /// `outcome_change` with the other seats' losses at `rival_share`.
+    fn outcome_gain(&self, before: &Holdings, after: &Holdings, seat: &str) -> f64 {
+        let rivals: f64 = after.keys().filter(|other| *other != seat).map(|other| self.outcome_change(before, after, other)).sum();
+        self.outcome_change(before, after, seat) - self.rival_share() * rivals
     }
 
     fn conflict_rule(&mut self, behavior_id: &str) -> Work<Value> {
@@ -1432,10 +2120,17 @@ impl Search<'_> {
     fn score(&mut self, world: &mut World) -> Work<f64> {
         let (now, assets) = self.standing(world)?;
         let started = Instant::now();
-        let worth = &self.policy.settings.plan;
-        let (before, held) = standing(self.view, &self.recipient, worth);
+        let worth = self.worth.clone();
+        let (before, held) = standing(self.view, &self.recipient, &worth);
         let delta = |key: &str| number(&now, key) - number(&before, key);
-        let reward = self.reward_value(&world.engine)?;
+        let reward = match self.reads(world)?.reward {
+            Some(reward) => reward,
+            None => {
+                let reward = self.reward_value(&world.engine)?;
+                self.reads(world)?.reward = Some(reward);
+                reward
+            }
+        };
         self.phases.score_ms += millis(started);
         Ok(delta("power") * worth.power
             + delta("influenceRating") * worth.influence_rating
@@ -1534,6 +2229,8 @@ impl Search<'_> {
             complete,
             certified_prefix,
             continuation_boundary,
+            // `plan_turn` fills it in: a checkpoint is made before every conflict is judged.
+            welcome: BTreeSet::new(),
             expansions: self.budget.expansions,
         })
     }
@@ -1600,7 +2297,14 @@ impl Search<'_> {
         secured_win: &mut bool,
         boundary: &mut Option<String>,
     ) -> Work<()> {
-        if let Some(declaration) = branch.declaration.clone() {
+        if let Some(declaration) = branch.declaration.clone().filter(|id| id.starts_with(FIRST_CONFLICT)) {
+            self.action_menu(&mut branch.world)?;
+            if !branch.world.offers(&declaration) {
+                return failed("First-action conflict is unavailable in the reconstructed menu.");
+            }
+            self.execute(branch, &[declaration])?;
+            self.settle(branch)?;
+        } else if let Some(declaration) = branch.declaration.clone() {
             // This fork has the exact bound public state: reuse its authorized menu.
             let decision = &self.request.input.decision;
             branch.world.invalidate();
@@ -1648,12 +2352,17 @@ impl Search<'_> {
                     && self.rules(&mut branch.world)? == before.1;
                 break;
             }
-            let offers: Vec<Scored> = self
-                .ranking(&mut branch.world)?
-                .iter()
-                .filter(|o| o.score > 0.0 && o.coverage != Some("unmodeled"))
-                .cloned()
-                .collect();
+            let ranking = self.ranking(&mut branch.world)?;
+            let mut offers: Vec<Scored> = Vec::new();
+            for offer in ranking.iter().filter(|o| o.score > 0.0 && o.coverage != Some("unmodeled")) {
+                let welcome = match denied_conflict(offer) {
+                    Some(conflict) => self.welcomes(&branch.world.engine, conflict)?,
+                    None => false,
+                };
+                if !welcome {
+                    offers.push(offer.clone());
+                }
+            }
             let mut ranked = Vec::new();
             for offer in &offers {
                 if self.supported(&branch.world, &offer.id)? {
@@ -1712,12 +2421,12 @@ impl Search<'_> {
                 self.record(branch, &[id])?;
                 break;
             }
-            let defense = match immediate {
+            let commitment = match immediate {
                 Some(_) => None,
-                None => self.defense(&mut branch.world, ranked.first().map_or(0.0, |o| o.score))?,
+                None => self.commitment(&mut branch.world, ranked.first().map_or(0.0, |o| o.score))?,
             };
             let id = immediate
-                .or(defense)
+                .or(commitment)
                 .or_else(|| ranked.first().map(|o| o.id.clone()))
                 .unwrap_or_else(|| "pass".to_owned());
             if !branch.world.offers(&id) {
@@ -1734,6 +2443,101 @@ impl Search<'_> {
         }
         Ok(())
     }
+}
+
+/// The search at the decision's own state, and that state's engine. `Err` is the diagnostic status.
+fn begin<'a>(
+    request: &'a PlanRequest<'a>,
+    policy: &'a HeuristicAgent,
+    started: Instant,
+    limit: u32,
+    deadline: f64,
+) -> Result<(Search<'a>, Engine), &'static str> {
+    let view = &request.input.observation;
+    let decision = &request.input.decision;
+    let start = request.start.ok_or("missing-planning-state")?;
+    let recipient = text(view, "recipient").to_owned();
+    let expected = json!({
+        "recipient": recipient, "version": view.get("version"),
+        "decisionId": decision.get("decisionId"),
+        "manifestHash": view.pointer("/manifest/manifestHash"),
+    });
+    let reconstructing = Instant::now();
+    if !bound_to(start, &expected) {
+        return Err(if request.elapsed(started) >= deadline { "deadline" } else { "reconstruction-failed" });
+    }
+    let mut initial = Engine::new(start.state.clone(), policy.content());
+    if initial.planning_start(view, &recipient).is_err() {
+        return Err("reconstruction-failed");
+    }
+    let reconstruct_ms = millis(reconstructing);
+    let search = Search {
+        request,
+        policy,
+        worth: policy.settings.plan.clone(),
+        view,
+        recipient,
+        initial_conflicts: initial.state.conflicts.iter().map(|c| c.id.clone()).collect(),
+        initial_version: initial.state.version,
+        bound_board: Digest::default(),
+        bound_rules: Digest::default(),
+        budget: Budget {
+            started,
+            expansions: 0,
+            limit,
+            step_limit: limit,
+            deadline,
+            branch_deadline: deadline,
+            seeking_support: false,
+            untimed: request.untimed,
+        },
+        best: None,
+        unsupported: BTreeMap::new(),
+        phases: Phases {
+            reconstruct_ms,
+            ..Phases::default()
+        },
+        known: Vec::new(),
+        offers: None,
+        check_offers: std::env::var_os("B5_CHECK_OFFERS").is_some(),
+        welcome: BTreeMap::new(),
+        targets: HashMap::new(),
+    };
+    Ok((search, initial))
+}
+
+/// Tries each option the ranking cannot score, and says what the best way to play it gains over passing.
+/// Only effects the visible state decides: one that reads a hidden pile or draws randomness gains `None`,
+/// as does one the deadline cut off, which `Err` marks so that it is tried again.
+pub(crate) fn try_offers(request: &PlanRequest<'_>, policy: &HeuristicAgent, offers: &[String], deadline_at: Option<Instant>) -> Vec<(String, Option<Trial>)> {
+    let started = Instant::now();
+    let deadline = deadline_at.map_or(f64::INFINITY, |at| at.saturating_duration_since(started).as_secs_f64() * 1000.0);
+    let mut seen = Vec::new();
+    let Ok((mut search, initial)) = begin(request, policy, started, u32::MAX, deadline) else {
+        return seen;
+    };
+    search.worth.ability = 0.0;
+    search.worth.neutralized = search.worth.setback;
+    let Ok(world) = search.fork(&initial, false) else {
+        return seen;
+    };
+    let Ok(before) = search.trial_value(&world.engine, &world.engine) else {
+        return seen;
+    };
+    for id in offers {
+        let mut answers = TRIAL_ANSWERS;
+        let trial = match search.supported(&world, id) {
+            Ok(true) => search.try_answers(&world.engine, &world.engine, &before, vec![id.clone()], false, &mut answers),
+            Ok(false) => Ok(None),
+            Err(stop) => Err(stop),
+        };
+        match trial {
+            Ok(trial) => seen.push((id.clone(), trial)),
+            Err(Stop::Failed(_)) => seen.push((id.clone(), None)),
+            Err(Stop::Deadline) => break,
+        }
+    }
+    seen
 }
 
 /// No private hands or deck order enter this search. Effects and costs run in the native rules.
@@ -1778,50 +2582,12 @@ pub fn plan_turn(
     let deadline = policy.settings.search.search_ms(request.deadline_ms)
         .min(until_return)
         .max(0.0);
-    let recipient = text(view, "recipient").to_owned();
-    let expected = json!({
-        "recipient": recipient, "version": view.get("version"),
-        "decisionId": decision.get("decisionId"),
-        "manifestHash": view.pointer("/manifest/manifestHash"),
-    });
-    let reconstructing = Instant::now();
-    if !bound_to(start, &expected) {
-        return stop(if request.elapsed(started) >= deadline { "deadline" } else { "reconstruction-failed" });
-    }
-    let mut initial = Engine::new(start.state.clone(), policy.content());
-    if initial.planning_start(view, &recipient).is_err() {
-        return stop("reconstruction-failed");
-    }
-    let reconstruct_ms = millis(reconstructing);
-    let mut search = Search {
-        request,
-        policy,
-        view,
-        recipient: recipient.clone(),
-        initial_conflicts: initial.state.conflicts.iter().map(|c| c.id.clone()).collect(),
-        initial_version: initial.state.version,
-        bound_board: board_key(view, start.generations.clone()),
-        bound_rules: rule_key(&start.rules),
-        budget: Budget {
-            started,
-            expansions: 0,
-            limit,
-            step_limit: limit,
-            deadline,
-            branch_deadline: deadline,
-            seeking_support: false,
-            untimed: request.untimed,
-        },
-        best: None,
-        unsupported: BTreeMap::new(),
-        phases: Phases {
-            reconstruct_ms,
-            ..Phases::default()
-        },
-        known: Vec::new(),
-        offers: None,
-        check_offers: std::env::var_os("B5_CHECK_OFFERS").is_some(),
+    let (mut search, initial) = match begin(request, policy, started, limit, deadline) {
+        Ok(begun) => begun,
+        Err(status) => return stop(status),
     };
+    search.bound_board = digest(board_key(view, start.generations.clone()));
+    search.bound_rules = digest(rule_key(&start.rules));
     if request.elapsed(started) >= deadline {
         return stop("deadline");
     }
@@ -1877,7 +2643,15 @@ pub fn plan_turn(
             .map(Some)
             .collect()
     } else {
-        vec![None]
+        // A conflict played as the first action (Defuse the Situation, Taking Credit) is a declaration too.
+        list(decision, "options")
+            .iter()
+            .map(|o| text(o, "id"))
+            .filter(|id| id.starts_with(FIRST_CONFLICT))
+            .take(policy.settings.search.declarations)
+            .map(|id| Some(id.to_owned()))
+            .chain([None])
+            .collect()
     };
 
     // Useful declarations first; the rest of the budget goes to alternate allocations.
@@ -1899,7 +2673,9 @@ pub fn plan_turn(
             let floor = if support_first { (deadline * 0.4).min(220.0) } else { 0.0 };
             search.budget.branch_deadline = elapsed + available.min(share.max(floor));
             let declared = declaration.as_deref().is_some_and(|d| d != "decline");
-            search.budget.seeking_support = support_first && declared;
+            // A first-action conflict needs the whole action menu.
+            let support_only = support_first && declared && kind == "declare";
+            search.budget.seeking_support = support_only;
             let expansions = search.budget.expansions;
             let mode = if support_first { "support-first" } else { "development-first" };
             let mut attempt = Attempt {
@@ -1909,8 +2685,8 @@ pub fn plan_turn(
                 ..Attempt::default()
             };
             let world = match search
-                .fork(&initial, support_first && declared)
-                .and_then(|world| search.copy_offers(world, support_first && declared))
+                .fork(&initial, support_only)
+                .and_then(|world| search.copy_offers(world, support_only))
             {
                 Ok(world) => world,
                 Err(error) => {
@@ -1997,6 +2773,7 @@ pub fn plan_turn(
     diagnostics.phases = search.phases;
     search.best.map(|mut best| {
         best.expansions = search.budget.expansions;
+        best.welcome = search.welcome.iter().filter(|(_, welcome)| **welcome).map(|(id, _)| id.clone()).collect();
         best
     })
 }
@@ -2004,6 +2781,15 @@ pub fn plan_turn(
 #[cfg(test)]
 mod key_tests {
     use super::*;
+
+    #[test]
+    fn only_plain_conflicts_are_decided_by_strength() {
+        assert!(strength_decides("conflict.aggressive-action"));
+        // Racial Diplomacy doubles at its resolution; ranked sides; a rule of its own.
+        for other in ["conflict.test-their-mettle", "conflict.prey-on-the-weak", "conflict.euphrates-treaty", "unknown"] {
+            assert!(!strength_decides(other), "{other}");
+        }
+    }
 
     // The JSON-building keys these replace, kept to prove the strings are the same.
 fn board_key_json(view: &Value, mut generations: Vec<(String, f64)>) -> String {
