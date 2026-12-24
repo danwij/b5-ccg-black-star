@@ -60,6 +60,34 @@ impl<'a> Ctx<'a> {
         Some(ours - initiator)
     }
 
+    /// A rival's conflict whose win mostly raises Babylon 5's influence, which serves us as much as its
+    /// initiator. Not when we are a target, when it stops our attacks, when it hinders our conflicts that
+    /// need Shadow Marks, or when it takes a rating to 20: that can end the game or start the Shadow War.
+    fn shared_gain(&self, conflict: &Value, standing: f64) -> bool {
+        let behavior = self.bh(self.card(conflict.at("cardViewRef").s()));
+        let rule = behavior.at("conflict");
+        let wins = rule.at("onWin").arr();
+        let raised = |name: &str| wins.iter().filter(|op| op.at("op").is(name)).fold(0.0, |sum, op| sum + op.at("amount").num());
+        let known = wins.iter().all(|op| {
+            matches!(op.at("op").s(), "gainBabylonInfluence" | "gainVorlonInfluence" | "returnConflictToHand" | "convertConflict")
+                || op.at("op").is("addMark") && op.at("toActorAmbassador").truthy()
+        });
+        let globals = self.view.at("globals");
+        let below = |rating: &str, op: &str| globals.at(rating).or(0.0) + raised(op) < 20.0;
+        let peace = rule.at("cannotAttackTurnsPerMargin");
+        let hinders_us = behavior.at("aftermath").at("shadowMarkConflictOpposition").truthy()
+            && self.deck_entries.iter().any(|entry| {
+                entry.at("effect").at("conflict").at("requireFactionMarks").at("mark").is("shadow")
+            });
+        known
+            && raised("gainBabylonInfluence") > 0.0
+            && below("babylon5Influence", "gainBabylonInfluence")
+            && below("vorlonInfluence", "gainVorlonInfluence")
+            && !(peace.has() && standing >= peace.num())
+            && !conflict.at("briefing").at("targetLabel").s().contains(self.own.at("displayName").s())
+            && !hinders_us
+    }
+
     /// The target of a Test Their Mettle style conflict chooses whether Military may support or oppose.
     /// Allow it when our ready fleets outweigh the initiator's.
     fn military_allowance(&self, o: &Opt<'a>) -> Option<Scored> {
@@ -312,10 +340,11 @@ impl<'a> Ctx<'a> {
                 }
             }
 
-            // Deny a rival its win when we can: always worth `deny_any`, and more against a seat that has been hitting us (a bit of spite).
+            // Deny a rival its win when we can: worth `deny_any` unless we gain from it too, and more against a seat that has been hitting us (a bit of spite).
             let spite = self.agent.grudge(conflict.at("initiatorSeat").s(), self.agent.settings.relations.oppose);
             let treaty = self.bh(self.card(conflict.at("cardViewRef").s())).at("conflict").at("racialTreaty").truthy();
-            let denial = (self.agent.settings.ranking.deny_any + spite) * js::min(1.0, strength / js::max(1.0, standing));
+            let deny_any = if self.shared_gain(conflict, standing) { 0.0 } else { self.agent.settings.ranking.deny_any };
+            let denial = (deny_any + spite) * js::min(1.0, strength / js::max(1.0, standing));
             if action == "oppose" && initiated_by_rival && rival_active && !treaty && strength > 0.0 && standing > 0.0 && offered_strength(conflict) >= standing && denial > 8.0 {
                 let excess = -js::max(0.0, strength - standing) / 10.0;
                 let own_opportunity = if self.useful_support(card.at("viewRef").s()) { -30.0 } else { 0.0 };
@@ -386,6 +415,41 @@ impl<'a> Ctx<'a> {
             }
         }
 
+        // A search reads the hidden deck, so it cannot be tried out: price the cards it finds like drawn
+        // ones, a little higher because they were asked for.
+        // shortcut: a filtered search is assumed to find a match, quote the engine's filter if empty ones show up.
+        if ["play", "activate"].contains(&action) {
+            let rule = behavior.at(if action == "play" { "event" } else { o.card.map_or("", |card| card.at("primaryType").s()) });
+            let source = if action == "play" { rule } else { rule.at("activated") };
+            let ops = source.at("ops").arr();
+            if !ops.is_empty() && ops.iter().all(|op| op.at("op").s().to_ascii_lowercase().contains("search")) {
+                // The rules name the transformation search's three cards (`transformer_search`), so it carries no count.
+                let named = || {
+                    let content = self.agent.content();
+                    let is = |card: &Value, name: &str| content.definition(card.at("definitionId").s()).is_some_and(|definition| definition.name == name);
+                    let left = ["Delenn Transformed", "Triluminary", "Chrysalis"].into_iter().filter(|name| {
+                        if self.remaining_entries.has() {
+                            self.remaining_entries.arr().iter().any(|entry| is(entry, name))
+                        } else {
+                            !self.visible.iter().any(|card| is(card, name))
+                        }
+                    });
+                    left.count() as f64
+                };
+                let found = ops.iter().fold(0.0, |sum, op| sum + if op.at("op").is("transformerSearch") { named() } else { op.at("count").or(1.0) });
+                // No hand limit, unlike a draw: the card is one the deck wants, not clutter.
+                let stocked = view.at("deckCounts").at(recipient.s()).or(0.0) > 0.0;
+                let price = o.option.at("influenceCost").or(source.at("influenceCost").or(0.0));
+                let needed = source.at("rotate").truthy() && self.useful_support(o.r#ref);
+                let score = if found == 0.0 || !stocked || price > own.at("availableInfluence").num() {
+                    -10.0
+                } else {
+                    35.0 + found * 12.0 - self.spending_cost(price, true) - if needed { 40.0 } else { 0.0 }
+                };
+                return Some(o.result(score, "Search the deck for a useful card while readiness permits"));
+            }
+        }
+
         if action == "play" && behavior.at("event").at("target").is("none") {
             let event = behavior.at("event");
             let price = o.option.at("influenceCost").or(event.at("influenceCost").or(0.0));
@@ -430,8 +494,8 @@ impl<'a> Ctx<'a> {
             "event.gestalt", "event.concentrated-effort", "group.drakh-entire",
         ];
         if PASSIVE.contains(&behavior.at("id").s()) {
-            return Some(o.result(-100.0, "Preserve resources without a supported public event plan"));
+            return Some(o.result_with(-100.0, "Preserve resources without a supported public event plan", None, Some("unmodeled")));
         }
-        Some(o.result(-20.0, "Unmodeled action: prefer passing"))
+        Some(o.result_with(-20.0, "Unmodeled action: prefer passing", None, Some("unmodeled")))
     }
 }

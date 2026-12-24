@@ -1131,11 +1131,9 @@ impl Engine {
     pub(crate) fn conflict_estimate_blocked(&self, conflict: &ConflictState) -> bool {
         conflict.face_down
             || conflict.status != ConflictStateStatus::Initiated
-            || self
-                .state
-                .instances
-                .values()
-                .any(|card| card.face_down && self.in_play(card))
+            // The planner's board holds only public information: what it counts gives nothing away.
+            || self.context.sandbox.is_none()
+                && self.state.instances.values().any(|card| card.face_down && self.in_play(card))
     }
 
     // ts: Engine.multilateralSides

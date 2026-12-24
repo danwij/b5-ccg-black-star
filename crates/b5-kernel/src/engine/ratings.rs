@@ -4,7 +4,7 @@
 use super::{
     Engine,
     agenda::OmenDirectValue,
-    blanking::Reader,
+    blanking::{Reader, active_stat_source},
     error::{EngineError, EngineResult},
     helpers::{active_factions, at, at_mut, controlled, faction, literal, safe_integer},
 };
@@ -25,10 +25,10 @@ impl<'a> Reader<'a> {
         seat_id: &str,
     ) -> EngineResult<Vec<Cow<'static, AgendaBehavior>>> {
         let mut policies = Vec::new();
-        for source in self.active_stat_sources() {
-            if source.zone != ZoneName::Agenda
-                || source.controller_seat != seat_id
+        for source in self.agenda_zone() {
+            if source.controller_seat != seat_id
                 || source.face_down
+                || !active_stat_source(self.state, source)
                 || self.card_text_blanked(source)?
             {
                 continue;

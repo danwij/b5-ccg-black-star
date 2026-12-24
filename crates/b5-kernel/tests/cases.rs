@@ -703,6 +703,26 @@ fn seat_reads_match(engine: &Engine) -> Step<()> {
     }
     let chooser = pending.chooser_seat.clone();
     let Ok(projected) = engine.project_planning(&chooser) else { return Ok(()) };
+    // The planner values forecasts from a lighter view: what it reads there must equal the full view.
+    let held = engine.project_holdings(&chooser)?;
+    let list = |view: &Value, key: &str| view.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
+    let in_play = |card: &Value| matches!(card.get("zone").and_then(Value::as_str), Some("support" | "innerCircle" | "agenda"));
+    // Order aside: the planner adds the entries up, and the full view moves cards being inspected.
+    let same = |read: Vec<Value>, full: Vec<Value>, keys: &[&str]| {
+        let picked = |entries: Vec<Value>| {
+            let mut texts: Vec<String> = entries.iter().map(|entry| json!(keys.iter().map(|key| entry.get(*key)).collect::<Vec<_>>()).to_string()).collect();
+            texts.sort();
+            texts
+        };
+        picked(read) == picked(full)
+    };
+    let cards = list(&projected, "cards").into_iter().filter(in_play).collect();
+    if !same(list(&held, "factions"), list(&projected, "factions"), &["seatId", "influenceRating", "availableInfluence", "power"])
+        || !same(list(&held, "cards"), cards, &["controllerSeat", "zone", "primaryType", "neutralized", "normalDamage", "severeDamage", "abilities"])
+        || ["diplomaticRules", "states"].iter().any(|key| held.get(*key) != projected.get(*key))
+    {
+        return failed("the view the planner values forecasts from differs from the full view");
+    }
     // Views read only a few parts of the state as JSON; leaving out one they need would change them.
     if engine.project(&chooser).ok() != engine.project_with(&chooser, &engine.state.to_value()?).ok() {
         return failed("a view built from the parts of the state it reads differs from one built from all of it");
@@ -4351,8 +4371,13 @@ fn planner_choice(input: AgentInput, boards: Option<Value>) -> Fallible<(String,
 }
 
 fn planner_choice_with(input: AgentInput, boards: Option<Value>, settings: PlayerSettings) -> Fallible<(String, Value)> {
+    planner_decision(input, boards, settings).map(|(path, chosen, _)| (path, chosen))
+}
+
+/// The path, the chosen options and the plan that is left.
+fn planner_decision(input: AgentInput, boards: Option<Value>, settings: PlayerSettings) -> Fallible<(String, Value, Value)> {
     let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(move || {
-        let run = || -> Fallible<(String, Value)> {
+        let run = || -> Fallible<(String, Value, Value)> {
             let catalog: Map<String, Value> =
                 serde_json::from_str(&std::fs::read_to_string(cases_dir().join("generated/catalog.json"))?)?;
             let content = Arc::new(Content::from_catalog(&catalog)?);
@@ -4378,7 +4403,7 @@ fn planner_choice_with(input: AgentInput, boards: Option<Value>, settings: Playe
                     untimed: true,
                 })
                 .map_err(|error| format!("{error:?}"))?;
-            Ok((decided.path.to_owned(), decided.command.pointer("/args/optionIds").cloned().unwrap_or_default()))
+            Ok((decided.path.to_owned(), decided.command.pointer("/args/optionIds").cloned().unwrap_or_default(), serde_json::to_value(computer.plan())?))
         };
         run().map_err(|error| error.to_string())
     })?;
@@ -4434,6 +4459,38 @@ fn the_planner_declares_conflicts_with_several_sides_and_chaos() -> Fallible<()>
 }
 
 #[test]
+fn the_planner_aims_a_conflict_without_a_target_rule_by_its_outcome() -> Fallible<()> {
+    // Extermination (owner:484) neutralizes "a character", ours too. Whichever seat's cards are offered first,
+    // the target is the rival's ambassador, its most valuable character, and never one of ours.
+    // Slow Poison (owner:1368) harms its target after the turn, which the search cannot price: also the rival's.
+    // Fate Calls (owner:500) gives Destiny Marks to a character of ours.
+    let boards: Value = serde_json::from_str(include_str!("support/planner-conflict-boards.json"))?;
+    let sides = boards.get("sides").ok_or("no board")?.to_string();
+    for (card, ours) in [("\"owner:484\"", false), ("\"owner:1368\"", false), ("\"owner:500\"", true)] {
+        let text = ["\"owner:1131\"", "\"owner:1312\"", "\"owner:1358\""].iter().fold(sides.clone(), |text, from| text.replace(from, card));
+        for first in ["seat-1", "seat-2"] {
+            let mut played: Value = serde_json::from_str(&text)?;
+            for side in ["/state/instances", "/baseline/instances"] {
+                let cards = played.pointer_mut(side).and_then(Value::as_object_mut).ok_or(side)?;
+                let (front, back): (Vec<_>, Vec<_>) = std::mem::take(cards).into_iter().partition(|(_, c)| c.get("controllerSeat") == Some(&json!(first)));
+                cards.extend(front.into_iter().chain(back));
+            }
+            let (path, chosen, plan) = planner_decision(AgentInput::new(json!({})), Some(played.clone()), PlayerSettings::default())?;
+            assert_eq!(path, "plan", "{card}, {first} first: {chosen}");
+            let step = plan.pointer("/steps/0").ok_or("no target step")?;
+            assert_eq!(step.get("kind"), Some(&json!("character-conflict-target")), "{card}, {first} first");
+            let target = step.pointer("/optionIds/0").and_then(Value::as_str).and_then(|id| id.strip_prefix("char-target:")).ok_or("no target")?;
+            let seat = played.pointer(&format!("/state/instances/{target}/controllerSeat")).ok_or("no such card")?;
+            assert_eq!(seat, if ours { "seat-2" } else { "seat-1" }, "{card}, {first} first: {target}");
+            if !ours {
+                assert_eq!(target, "inst-13", "{card}, {first} first");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn the_planner_saves_influence_conflicts_while_it_can_still_build() -> Fallible<()> {
     // Turn 1, influence rating 4: R1 "Rotate to Build Influence" still raises the rating each turn up to 10.
     // Euphrates Treaty (owner:462) and Aggressive Action (owner:47) only give influence, so the card is kept.
@@ -4479,6 +4536,33 @@ fn the_released_player_denies_a_rival_conflict_it_can_stop() -> Fallible<()> {
     // A rival's conflict that fails gives it nothing; 3 Intrigue beats its 2 support, 1 does not.
     assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 3)), None)?.1, json!(["oppose:a:c1"]), "can stop it");
     assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 1)), None)?.1, json!(["pass"]), "cannot stop it");
+    Ok(())
+}
+
+#[test]
+fn the_released_player_lets_a_conflict_that_serves_everyone_pass() -> Fallible<()> {
+    // Shining Beacon in Space (owner:1354): Babylon 5 and the Vorlons gain 1 influence each, the initiator a Vorlon Mark.
+    let choice = |card: &str, target: &str, support: u32, babylon: u32, vorlon: u32, deck: &str| -> Fallible<Value> {
+        let mut view = ghost_ship_view(target, 30);
+        *view.pointer_mut("/cards/0/definitionId").ok_or("the conflict card")? = json!(card);
+        *view.pointer_mut("/conflicts/0/currentStrength/support").ok_or("its support")? = json!(support);
+        let fields = view.as_object_mut().ok_or("a view")?;
+        fields.insert("globals".into(), json!({"babylon5Influence": babylon, "vorlonInfluence": vorlon, "shadowInfluence": 4}));
+        fields.insert("ownDeckList".into(), json!({"cards": [{"definitionId": deck, "count": 1}]}));
+        Ok(planner_choice(AgentInput::new(view), None)?.1)
+    };
+    let (beacon, pact, parliament) = ("owner:1354", "owner:1008", "owner:1068");
+    let (plain, all_fronts) = ("owner:332", "owner:1036");
+    let oppose = json!(["oppose:a:c1"]);
+    assert_eq!(choice(beacon, "", 5, 4, 4, plain)?, json!(["pass"]), "Babylon 5's influence serves us too");
+    assert_eq!(choice(beacon, "", 5, 4, 4, all_fronts)?, oppose, "our On All Fronts needs Shadow Marks");
+    assert_eq!(choice(beacon, "", 5, 19, 4, plain)?, oppose, "at 20 the leader in Power wins");
+    assert_eq!(choice(beacon, "", 5, 4, 19, plain)?, oppose, "at 20 the Shadow War starts");
+    assert_eq!(choice(pact, "One and Three", 5, 4, 4, plain)?, json!(["pass"]), "a pact between others");
+    assert_eq!(choice(pact, "One and Two", 5, 4, 4, plain)?, oppose, "a pact that binds us");
+    assert_eq!(choice(parliament, "", 5, 4, 4, plain)?, json!(["pass"]), "too weak to stop attacks");
+    assert_eq!(choice(parliament, "", 10, 4, 4, plain)?, oppose, "stops our attacks for a turn");
+    assert_eq!(choice("owner:1586", "", 5, 4, 4, plain)?, oppose, "Undermine Trust lowers Babylon 5's influence");
     Ok(())
 }
 

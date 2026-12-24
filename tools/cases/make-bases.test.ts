@@ -92,7 +92,8 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || focused)("writes the base board
           const ref = baseRef(entry), key = `${file}|${testKey}|${step}`;
           if (JSON.stringify(entry).includes("${")) throw new Error(`${key}: a base's arguments cannot use bound names`);
           if (index[key] !== undefined && index[key] !== basePath(ref)) throw new Error(`${key}: two different bases in one top-level step`);
-          refs.set(basePath(ref), ref);
+          // A saved fixture board named directly has no builder; only a `fixture` step can rebuild it.
+          if (!ref.base?.startsWith("fixture/")) refs.set(basePath(ref), ref);
           index[key] = basePath(ref);
         }
       }

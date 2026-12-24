@@ -1824,6 +1824,8 @@ impl Engine {
 
     fn empty_conflict_score_preview(&self, conflict: &ConflictState) -> EngineResult<bool> {
         let mut preview = self.clone();
+        // Without a command to pause, scoring declines optional rules instead of asking on this copy.
+        preview.context.command_checkpoint = None;
         preview.score_conflict(&conflict.id)?;
         let scored = preview.conflict(&conflict.id)?;
         Ok(scored.support == 0 && scored.opposition == 0 && scored.sides.iter().all(|(_, amount)| *amount == 0))

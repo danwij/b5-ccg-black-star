@@ -4081,7 +4081,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(
                 effects
                     .iter()
-                    .map(|(source, effect)| serde_json::json!({ "source": source, "effect": effect }))
+                    .map(|(source, effect)| serde_json::json!({ "source": source, "effect": **effect }))
                     .collect::<Vec<_>>(),
             )
         }

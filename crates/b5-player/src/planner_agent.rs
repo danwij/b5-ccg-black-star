@@ -3,14 +3,14 @@
 
 use b5_kernel::engine::{Engine, error::EngineError};
 use crate::planner::{
-    Diagnostics, PlanRequest, TurnPlan, board_key, bound_to, plan_turn, rule_key,
+    Diagnostics, Digest, PlanRequest, Trial, TurnPlan, board_key, bound_to, digest, plan_turn, rule_key, try_offers,
 };
 use crate::agent::{
     AgentError, AgentInput, DecisionAgent, LegalPassAgent, decision_command,
     heuristic::{HeuristicAgent, Scored},
 };
 use serde_json::{Value, json};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::time::{Duration, Instant};
 
 fn text<'v>(value: &'v Value, key: &str) -> &'v str {
@@ -45,6 +45,36 @@ impl From<AgentError> for Halt {
     }
 }
 
+/// How often a card no rule scores was tried this match, so that every card gets its turn, and how
+/// many boards it still sits out. A card that never gained in many trials mostly fails again.
+#[derive(Default)]
+struct Tried {
+    times: u32,
+    gained: bool,
+    rest: u32,
+}
+
+impl Tried {
+    fn record(&mut self, gained: bool) {
+        self.times += 1;
+        self.gained |= gained;
+        self.rest = match self.times {
+            _ if self.gained => 0,
+            0..=8 => 0,
+            9 => 1,
+            10 => 3,
+            _ => 7,
+        };
+    }
+
+    /// Whether the card sits this board out.
+    fn rests(&mut self) -> bool {
+        let rests = self.rest > 0;
+        self.rest = self.rest.saturating_sub(1);
+        rests
+    }
+}
+
 struct SenatePayment {
     seat: String,
     turn: i64,
@@ -63,6 +93,12 @@ pub struct TurnPlanningAgent {
     fallback: HeuristicAgent,
     plan: Option<TurnPlan>,
     senate_payment: Option<SenatePayment>,
+    /// What each unscored option gained when tried, on the board that `trial_board` keys.
+    trials: HashMap<String, Option<Trial>>,
+    trial_board: (Digest, Digest),
+    tried: HashMap<String, Tried>,
+    /// The tried option's own choices still to come.
+    answers: VecDeque<(String, Vec<String>)>,
     last_version: i64,
     pub revisions: u32,
     pub priority_checks: u32,
@@ -94,6 +130,10 @@ impl TurnPlanningAgent {
             fallback,
             plan: None,
             senate_payment: None,
+            trials: HashMap::new(),
+            trial_board: Default::default(),
+            tried: HashMap::new(),
+            answers: VecDeque::new(),
             last_version: -1,
             revisions: 0,
             priority_checks: 0,
@@ -142,6 +182,46 @@ impl TurnPlanningAgent {
             })
             .collect();
         ids.iter().all(|id| offered(id)).then_some(ids)
+    }
+
+    /// Tries the options the ranking cannot score, a few per decision, and returns the best that gains.
+    fn best_trial(&mut self, request: &PlanRequest<'_>, ranked: &[Scored], board: (Digest, Digest), until: Option<Instant>) -> Option<Trial> {
+        if board != self.trial_board {
+            self.trials.clear();
+            self.trial_board = board;
+        }
+        let mut offers: Vec<String> = ranked
+            .iter()
+            .filter(|offer| offer.coverage == Some("unmodeled") && !self.trials.contains_key(&offer.id))
+            .filter(|offer| ["play:", "activate:", "sponsor:"].iter().any(|head| offer.id.starts_with(head)))
+            // An agenda changes how we win, which the board's value does not show.
+            .filter(|offer| {
+                let reference = offer.id.split(':').nth(1).unwrap_or_default();
+                !list(&request.input.observation, "hand").iter().any(|card| text(card, "viewRef") == reference && text(card, "primaryType") == "agenda")
+            })
+            .map(|offer| offer.id.clone())
+            .collect();
+        offers.retain(|id| {
+            let rests = self.tried.get_mut(id).is_some_and(Tried::rests);
+            if rests {
+                self.trials.insert(id.clone(), None);
+            }
+            !rests
+        });
+        offers.sort_by_key(|id| self.tried.get(id).map_or(0, |tried| tried.times));
+        offers.truncate(self.fallback.settings.search.tries);
+        if !offers.is_empty() {
+            for (id, trial) in try_offers(request, &self.fallback, &offers, until) {
+                self.tried.entry(id.clone()).or_default().record(trial.as_ref().is_some_and(|trial| trial.gain > 0.0));
+                self.trials.insert(id, trial);
+            }
+        }
+        // By gain, then by option: a map's own order would make a match unrepeatable.
+        self.trials
+            .iter()
+            .filter_map(|(id, trial)| Some((id, trial.as_ref().filter(|trial| trial.gain > 0.0)?)))
+            .max_by(|a, b| a.1.gain.total_cmp(&b.1.gain).then_with(|| b.0.cmp(a.0)))
+            .map(|(_, trial)| trial.clone())
     }
 
     fn answer(view: &Value, id: &str, path: &'static str) -> Decided {
@@ -255,6 +335,16 @@ impl TurnPlanningAgent {
             self.plan = None;
         }
         self.last_version = version;
+        if kind == "action" {
+            self.answers.clear();
+        }
+        if mine && let Some((asked, ids)) = self.answers.pop_front() {
+            if asked == kind && ids.iter().all(|id| options.iter().any(|o| text(o, "id") == id)) {
+                return Ok(Decided { command: decision_command(view, &ids), path: "tried" });
+            }
+            // The live choice differs from the one tried: rank it instead.
+            self.answers.clear();
+        }
         if !present {
             return self.heuristic(input, &ranked, return_deadline, "fallback");
         }
@@ -296,8 +386,8 @@ impl TurnPlanningAgent {
                 && text(bound, "manifestHash") == manifest
         });
         before(return_deadline)?;
-        let key = start.map(|start| board_key(view, start.generations.clone()));
-        let rules = start.map(|start| rule_key(&start.rules));
+        let key = start.map(|start| digest(board_key(view, start.generations.clone())));
+        let rules = start.map(|start| digest(rule_key(&start.rules)));
         before(return_deadline)?;
         let mut ids = self.resolve(input);
         let urgent = ranked.iter().find(|option| {
@@ -435,9 +525,21 @@ impl TurnPlanningAgent {
         };
         let fresh = usable(self.plan.as_ref(), &ids)
             && self.plan.as_ref().and_then(|p| p.steps.first()).is_some_and(|step| {
-                key.as_deref() == Some(step.expected_board.as_str())
-                    && rules.as_deref() == Some(step.expected_rules.as_str())
+                key == Some(step.expected_board)
+                    && rules == Some(step.expected_rules)
             });
+        // A plan that is still good needs no trial until it runs out.
+        let idle = !fresh || ids.as_ref().is_some_and(|ids| ids.first().is_some_and(|id| id == "pass"));
+        let trial = match (key, rules) {
+            (Some(key), Some(rules)) if mine && kind == "action" && idle => {
+                let until = search_deadline.map(|at| {
+                    let now = Instant::now();
+                    now + at.saturating_duration_since(now).mul_f64(self.fallback.settings.search.tries_share)
+                });
+                self.best_trial(request, &ranked, (key, rules), until)
+            }
+            _ => None,
+        };
         if !fresh {
             self.plan = None;
             if matches!(kind, "declare" | "action") {
@@ -462,6 +564,30 @@ impl TurnPlanningAgent {
             }
             ids = self.resolve(input);
         }
+        if let Some(mut trial) = trial
+            && !self.plan.as_ref().is_some_and(|plan| plan.winning)
+        {
+            let score = |id: &str| ranked.iter().find(|r| r.id == id).map_or(0.0, |r| r.score);
+            let next = if usable(self.plan.as_ref(), &ids) { ids.as_ref().and_then(|ids| ids.first()) } else { None };
+            let bar = match next {
+                // The search took an option the ranking rejects, for a reason only it saw: let it finish.
+                Some(id) if id != "pass" && score(id) <= 0.0 => f64::INFINITY,
+                Some(id) => score(id),
+                None => ranked.iter().filter(|r| r.coverage != Some("unmodeled")).map(|r| r.score).fold(0.0, f64::max),
+            };
+            // The two scores differ in scale: a plain opposition that does as much on the trial's own saves the card.
+            let spared = |id: &String| {
+                try_offers(request, &self.fallback, std::slice::from_ref(id), search_deadline)
+                    .into_iter()
+                    .any(|(_, plain)| plain.is_some_and(|plain| plain.gain >= trial.gain))
+            };
+            if trial.gain > bar && !trial.answers.is_empty() && !next.filter(|id| id.starts_with("oppose:")).is_some_and(spared) {
+                let (_, first) = trial.answers.remove(0);
+                self.plan = None;
+                self.answers = trial.answers.into();
+                return Ok(Decided { command: decision_command(view, &first), path: "tried" });
+            }
+        }
         if usable(self.plan.as_ref(), &ids)
             && let Some(ids) = &ids
         {
@@ -476,7 +602,8 @@ impl TurnPlanningAgent {
                 && !self.plan.as_ref().is_some_and(|plan| plan.winning)
             {
                 let passing = ranked.iter().find(|r| r.id == "pass").map_or(0.0, |r| r.score);
-                if let Some(best) = ranked.iter().find(|r| r.score > passing && r.coverage != Some("unmodeled")) {
+                let spared = |offer: &Scored| self.plan.as_ref().is_some_and(|plan| plan.spares(offer));
+                if let Some(best) = ranked.iter().find(|r| r.score > passing && r.coverage != Some("unmodeled") && !spared(r)) {
                     self.plan = None;
                     return Ok(Self::answer(view, &best.id, "over-pass"));
                 }
@@ -691,4 +818,28 @@ fn conflict_income(world: &Engine, seat: &str) -> Result<f64, EngineError> {
         }
     }
     Ok(income)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Tried;
+
+    #[test]
+    fn a_card_that_keeps_failing_sits_out_boards_until_it_gains() {
+        // `x` is a trial without a gain, `+` one with a gain and `.` a board the card sits out.
+        let play = |gains: &[usize]| -> String {
+            let mut card = Tried::default();
+            (0..32).map(|board| {
+                if card.rests() {
+                    return '.';
+                }
+                let gained = gains.contains(&board);
+                card.record(gained);
+                if gained { '+' } else { 'x' }
+            }).collect()
+        };
+        assert_eq!(play(&[]), "xxxxxxxxx.x...x.......x.......x.");
+        assert_eq!(play(&[14]), "xxxxxxxxx.x...+xxxxxxxxxxxxxxxxx");
+        assert_eq!(play(&[2]), "xx+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+    }
 }

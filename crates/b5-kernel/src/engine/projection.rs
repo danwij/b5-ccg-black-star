@@ -8,7 +8,7 @@ use super::{
     payments::available_ordinary,
     stat_reads::led_fleet_ids,
 };
-use crate::model::{AbilityName, CardInstance, ConflictState, PendingChoice};
+use crate::model::{AbilityName, CardDefinition, CardInstance, ConflictState, PendingChoice, ZoneName};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
@@ -376,17 +376,7 @@ impl Engine {
             out.insert("leadingFleetIds".into(), json!(led));
         }
         if reveal {
-            let mut abilities = Map::new();
-            for (name, ability) in [
-                ("diplomacy", AbilityName::Diplomacy),
-                ("intrigue", AbilityName::Intrigue),
-                ("psi", AbilityName::Psi),
-                ("military", AbilityName::Military),
-                ("leadership", AbilityName::Leadership),
-            ] {
-                abilities.insert(name.into(), num(self.reader().current_ability(card, &definition, ability)?));
-            }
-            out.insert("abilities".into(), Value::Object(abilities));
+            out.insert("abilities".into(), self.project_abilities(card, &definition)?);
             if let Some(readout) = self.damage_readout(card, &definition)? {
                 out.insert("damageReadout".into(), readout);
             }
@@ -953,6 +943,103 @@ impl Engine {
         })
     }
 
+    /// The diplomatic rules that hold this turn.
+    fn project_pair_rules(&self, rules_in_state: Option<&Value>) -> Value {
+        let mut rules = Vec::new();
+        for rule in rules_in_state.and_then(Value::as_array).into_iter().flatten() {
+            let cease = text(rule.get("kind")) == Some("cease-fire");
+            let live = if cease {
+                rule.get("untilTurn").and_then(Value::as_f64).is_some_and(|until| (self.state.turn as f64) <= until)
+            } else {
+                rule.get("warIds").and_then(Value::as_array).is_some_and(|ids| {
+                    ids.iter().any(|id| self.state.relations.iter().any(|war| Some(war.id.as_str()) == id.as_str()))
+                })
+            };
+            if !live {
+                continue;
+            }
+            let start = rule.get("startTurn").and_then(Value::as_f64).unwrap_or(f64::NAN) + if cease { 1.0 } else { 0.0 };
+            let mut entry = Map::new();
+            copy(&mut entry, "id", rule);
+            copy(&mut entry, "kind", rule);
+            copy(&mut entry, "warOnly", rule);
+            copy(&mut entry, "pair", rule);
+            entry.insert("startsOnTurn".into(), num(start));
+            copy(&mut entry, "untilTurn", rule);
+            copy(&mut entry, "warIds", rule);
+            rules.push(Value::Object(entry));
+        }
+        Value::Array(rules)
+    }
+
+    fn project_relations(&self) -> EngineResult<Value> {
+        let mut states = Vec::new();
+        for relation in &self.state.relations {
+            let r = to_json(relation)?;
+            let negated = self.state.state_negations.iter().flatten().any(|negation| {
+                to_json(negation).is_ok_and(|n| text(n.get("relationId")) == Some(relation.id.as_str()) && n.get("turn") == Some(&json!(self.state.turn)))
+            });
+            let free_trade = text(r.get("kind")) == Some("free-trade");
+            let active = self.reader().diplomatic_state_active(relation) && !negated && (!free_trade || self.reader().active_free_trade(relation)?);
+            states.push(json!({"id": r.get("id"), "kind": r.get("kind"), "parties": r.get("parties"), "active": active}));
+        }
+        Ok(Value::Array(states))
+    }
+
+    /// What the planner reads to value a forecast: the parts of `project_planning` that say what each
+    /// seat has, for the cards in play only.
+    pub fn project_holdings(&self, recipient: &str) -> EngineResult<Value> {
+        self.read_cache.enter(|| {
+            let access = self.projection_access(recipient, false);
+            let mut factions = Vec::new();
+            for seat in &self.state.factions {
+                factions.push(json!({
+                    "seatId": seat.seat_id, "influenceRating": seat.influence_rating,
+                    "availableInfluence": num(available_ordinary(seat)),
+                    "power": num(self.reader().power_of_with(seat, false, None)?),
+                }));
+            }
+            let mut cards = Vec::new();
+            for card in self.state.instances.values() {
+                if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda) || !access.table_visible(card) {
+                    continue;
+                }
+                let reveal = access.reveal(card);
+                let face = reveal || !card.face_down;
+                let mut out = json!({
+                    "controllerSeat": card.controller_seat, "zone": card.zone, "neutralized": card.neutralized,
+                    "normalDamage": if face { card.normal_damage } else { 0 },
+                    "severeDamage": if face { card.severe_damage } else { 0 },
+                });
+                if reveal && let Some(out) = out.as_object_mut() {
+                    let definition = self.def(card)?;
+                    out.insert("primaryType".into(), to_json(&definition.primary_type)?);
+                    out.insert("abilities".into(), self.project_abilities(card, &definition)?);
+                }
+                cards.push(out);
+            }
+            let rules = self.state.pair_conflict_rules.as_ref().map(to_json).transpose()?;
+            Ok(json!({
+                "factions": factions, "cards": cards,
+                "diplomaticRules": self.project_pair_rules(rules.as_ref()), "states": self.project_relations()?,
+            }))
+        })
+    }
+
+    fn project_abilities(&self, card: &CardInstance, definition: &CardDefinition) -> EngineResult<Value> {
+        let mut abilities = Map::new();
+        for (name, ability) in [
+            ("diplomacy", AbilityName::Diplomacy),
+            ("intrigue", AbilityName::Intrigue),
+            ("psi", AbilityName::Psi),
+            ("military", AbilityName::Military),
+            ("leadership", AbilityName::Leadership),
+        ] {
+            abilities.insert(name.into(), num(self.reader().current_ability(card, definition, ability)?));
+        }
+        Ok(Value::Object(abilities))
+    }
+
     // ts: Engine.projectReplay
     /// The archived view: every card face up, without decisions or legal actions.
     pub fn project_replay(&self) -> EngineResult<Value> {
@@ -1127,31 +1214,7 @@ impl Engine {
             }
         }
         view.insert("politicalEffects".into(), Value::Array(political));
-        let mut rules = Vec::new();
-        for rule in state.get("pairConflictRules").and_then(Value::as_array).into_iter().flatten() {
-            let cease = text(rule.get("kind")) == Some("cease-fire");
-            let live = if cease {
-                rule.get("untilTurn").and_then(Value::as_f64).is_some_and(|until| (self.state.turn as f64) <= until)
-            } else {
-                rule.get("warIds").and_then(Value::as_array).is_some_and(|ids| {
-                    ids.iter().any(|id| self.state.relations.iter().any(|war| Some(war.id.as_str()) == id.as_str()))
-                })
-            };
-            if !live {
-                continue;
-            }
-            let start = rule.get("startTurn").and_then(Value::as_f64).unwrap_or(f64::NAN) + if cease { 1.0 } else { 0.0 };
-            let mut entry = Map::new();
-            copy(&mut entry, "id", rule);
-            copy(&mut entry, "kind", rule);
-            copy(&mut entry, "warOnly", rule);
-            copy(&mut entry, "pair", rule);
-            entry.insert("startsOnTurn".into(), num(start));
-            copy(&mut entry, "untilTurn", rule);
-            copy(&mut entry, "warIds", rule);
-            rules.push(Value::Object(entry));
-        }
-        view.insert("diplomaticRules".into(), Value::Array(rules));
+        view.insert("diplomaticRules".into(), self.project_pair_rules(state.get("pairConflictRules")));
         let mut conflicts = Vec::new();
         for conflict in &self.state.conflicts {
             conflicts.push(self.project_conflict(&access, conflict)?);
@@ -1168,17 +1231,7 @@ impl Engine {
             })
             .collect();
         view.insert("tensions".into(), Value::Array(tensions));
-        let mut states = Vec::new();
-        for relation in &self.state.relations {
-            let r = to_json(relation)?;
-            let negated = self.state.state_negations.iter().flatten().any(|negation| {
-                to_json(negation).is_ok_and(|n| text(n.get("relationId")) == Some(relation.id.as_str()) && n.get("turn") == Some(&json!(self.state.turn)))
-            });
-            let free_trade = text(r.get("kind")) == Some("free-trade");
-            let active = self.reader().diplomatic_state_active(relation) && !negated && (!free_trade || self.reader().active_free_trade(relation)?);
-            states.push(json!({"id": r.get("id"), "kind": r.get("kind"), "parties": r.get("parties"), "active": active}));
-        }
-        view.insert("states".into(), Value::Array(states));
+        view.insert("states".into(), self.project_relations()?);
         let mut globals = Map::new();
         globals.insert("babylon5Influence".into(), num(self.effective_babylon_influence()?.0));
         copy(&mut globals, "shadowInfluence", state);

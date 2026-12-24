@@ -36,13 +36,22 @@
     "innerCircle": 20,
     "normalDamage": 5,
     "severeDamage": 7,
-    "neutralized": 40
+    "neutralized": 40,
+    "unrest": 12,
+    "tension": 4,
+    "mark": 4,
+    "doomMark": 5,
+    "handCard": 10,
+    "lastingAbility": 6,
+    "setback": 10
   },
   "search": {
     "declarations": 4,
     "rounds": 24,
     "deadlineShare": 0.65,
-    "deadlineMs": 750
+    "deadlineMs": 750,
+    "tries": 4,
+    "triesShare": 0.2
   },
   "relations": {
     "enabled": false,

@@ -20,7 +20,24 @@ use crate::model::{
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
     NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
 };
-use std::{borrow::Cow, cell::RefCell, collections::HashMap, rc::Rc};
+use std::{borrow::Cow, cell::RefCell, collections::HashMap, rc::Rc, sync::Arc};
+
+/// One enhancement's rules, shared: each ability read copies the whole list of them, and the rules are large.
+#[derive(Debug, Clone)]
+pub(crate) enum SharedEnhancement {
+    Pack(&'static EnhancementBehavior),
+    Built(Arc<EnhancementBehavior>),
+}
+
+impl std::ops::Deref for SharedEnhancement {
+    type Target = EnhancementBehavior;
+    fn deref(&self) -> &EnhancementBehavior {
+        match self {
+            Self::Pack(rules) => rules,
+            Self::Built(rules) => rules,
+        }
+    }
+}
 
 /// Reads already worked out in one `&self` engine read (`withProjectionStatCache`). A [`Reader`]
 /// sees only the state and the content, and the borrow of the engine keeps both unchanged, so
@@ -39,7 +56,7 @@ struct Reads {
     /// By card identity, for the state's own cards.
     blanked: FastMap<usize, bool>,
     /// The source's position in `instances`, and its effect.
-    enhancements: Option<Vec<(usize, Cow<'static, EnhancementBehavior>)>>,
+    enhancements: Option<Vec<(usize, SharedEnhancement)>>,
     /// By seat.
     policies: FastMap<String, Vec<Cow<'static, AgendaBehavior>>>,
     /// By card and definition identity, for the state's own cards read with their catalog or
@@ -56,6 +73,10 @@ struct Reads {
     /// By card and definition identity (as for `traits`), ability and `heavy_victory`:
     /// `preDamageAbility` with nothing being checked.
     abilities: FastMap<(usize, usize, Option<AbilityName>, bool), f64>,
+    /// The positions in `instances` of the cards attached to each host.
+    attachments: Option<FastMap<String, Vec<usize>>>,
+    /// The positions in `instances` of the cards in the agenda zone.
+    agendas: Option<Vec<usize>>,
     /// By viewer: the state `planning_world` rebuilds for what-if reads.
     planning_states: HashMap<String, Box<MatchState>>,
     #[cfg(feature = "repeat-probe")]
@@ -300,6 +321,11 @@ pub(crate) fn inactive_character_body(card: &CardInstance) -> bool {
 /// Whether `card` is one of `state`'s own instances, not a copy.
 pub(crate) fn own_instance(state: &MatchState, card: &CardInstance) -> bool {
     state.instances.holds(card)
+}
+
+/// Whether `activeStatSources` lists the card.
+pub(crate) fn active_stat_source(state: &MatchState, card: &CardInstance) -> bool {
+    !inactive_character_body(card) && !hive_dormant_attachment(state, card)
 }
 
 // ts: hiveDormantAttachment (stats.ts)
@@ -685,8 +711,8 @@ impl<'a> Reader<'a> {
     /// `uncached_table_enhancements`, once per read scope.
     pub(crate) fn table_enhancements(
         &self,
-    ) -> EngineResult<Vec<(&'a CardInstance, Cow<'static, EnhancementBehavior>)>> {
-        super::repeat_probe::probed!("table_enhancements", self.probe_point(), (), |result: &EngineResult<Vec<(&CardInstance, Cow<'static, EnhancementBehavior>)>>| super::repeat_probe::hash_of(&result.as_ref().ok().map(|found| found.iter().map(|(card, effect)| (card.id.clone(), format!("{effect:?}"))).collect::<Vec<_>>())), {
+    ) -> EngineResult<Vec<(&'a CardInstance, SharedEnhancement)>> {
+        super::repeat_probe::probed!("table_enhancements", self.probe_point(), (), |result: &EngineResult<Vec<(&CardInstance, SharedEnhancement)>>| super::repeat_probe::hash_of(&result.as_ref().ok().map(|found| found.iter().map(|(card, effect)| (card.id.clone(), format!("{:?}", **effect))).collect::<Vec<_>>())), {
         let Some(cache) = self.cacheable() else {
             return self.uncached_table_enhancements();
         };
@@ -1064,11 +1090,27 @@ impl<'a> Reader<'a> {
     // ts: scanAttachments / blankingAttachments (stats.ts)
     /// The cards whose `attachedTo` strictly equals `host`, in instance order.
     fn blanking_attachments(&self, host: HostKey<'_>) -> Vec<&'a CardInstance> {
-        self.state
-            .instances
-            .values()
-            .filter(|source| host.matches(source.attached_to.as_deref()))
-            .collect()
+        let scan = || self.state.instances.values().filter(|source| host.matches(source.attached_to.as_deref())).collect::<Vec<_>>();
+        // Where cards are depends on the state alone, so an open recursion guard does not matter here.
+        if let HostKey::Id(id) = host
+            && let Some(cache) = self.cache
+            && let Some(reads) = cache.0.borrow_mut().as_mut()
+        {
+            let hosts = reads.attachments.get_or_insert_with(|| {
+                let mut hosts: FastMap<String, Vec<usize>> = FastMap::default();
+                for (position, card) in self.state.instances.values().enumerate() {
+                    if let Some(host) = &card.attached_to {
+                        hosts.entry(host.clone()).or_default().push(position);
+                    }
+                }
+                hosts
+            });
+            let positions = hosts.get(id).into_iter().flatten();
+            let kept = positions.filter_map(|position| Some(self.state.instances.get_index(*position)?.1)).collect();
+            debug_assert_eq!(kept, scan(), "the kept attachments of {id}");
+            return kept;
+        }
+        scan()
     }
 
     // ts: attachedCards (stats.ts)
@@ -1347,9 +1389,19 @@ impl<'a> Reader<'a> {
     // ts: activeStatSources (stats.ts), outside a read scope
     /// Structural candidates: every instance that is not an inactive body or dormant attachment.
     pub(crate) fn active_stat_sources(&self) -> impl Iterator<Item = &'a CardInstance> + '_ {
-        self.state.instances.values().filter(|card| {
-            !inactive_character_body(card) && !hive_dormant_attachment(self.state, card)
-        })
+        self.state.instances.values().filter(|card| active_stat_source(self.state, card))
+    }
+
+    /// The cards in the agenda zone, in instance order.
+    pub(crate) fn agenda_zone(&self) -> Vec<&'a CardInstance> {
+        let scan = || {
+            let cards = self.state.instances.values().enumerate();
+            cards.filter(|(_, card)| card.zone == ZoneName::Agenda).map(|(position, _)| position).collect::<Vec<_>>()
+        };
+        let kept = self.cache.and_then(|cache| Some(cache.0.borrow_mut().as_mut()?.agendas.get_or_insert_with(scan).clone()));
+        let positions = kept.unwrap_or_else(scan);
+        debug_assert_eq!(positions, scan(), "the kept agendas");
+        positions.into_iter().filter_map(|position| Some(self.state.instances.get_index(position)?.1)).collect()
     }
 
     // ts: declarationBlanks (stats.ts)
