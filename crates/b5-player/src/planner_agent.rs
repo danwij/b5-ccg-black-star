@@ -45,6 +45,36 @@ impl From<AgentError> for Halt {
     }
 }
 
+/// How often a card no rule scores was tried this match, so that every card gets its turn, and how
+/// many boards it still sits out. A card that never gained in many trials mostly fails again.
+#[derive(Default)]
+struct Tried {
+    times: u32,
+    gained: bool,
+    rest: u32,
+}
+
+impl Tried {
+    fn record(&mut self, gained: bool) {
+        self.times += 1;
+        self.gained |= gained;
+        self.rest = match self.times {
+            _ if self.gained => 0,
+            0..=8 => 0,
+            9 => 1,
+            10 => 3,
+            _ => 7,
+        };
+    }
+
+    /// Whether the card sits this board out.
+    fn rests(&mut self) -> bool {
+        let rests = self.rest > 0;
+        self.rest = self.rest.saturating_sub(1);
+        rests
+    }
+}
+
 struct SenatePayment {
     seat: String,
     turn: i64,
@@ -66,8 +96,7 @@ pub struct TurnPlanningAgent {
     /// What each unscored option gained when tried, on the board that `trial_board` keys.
     trials: HashMap<String, Option<Trial>>,
     trial_board: (Digest, Digest),
-    /// How often each was tried this match, so that every card gets its turn.
-    tried: HashMap<String, u32>,
+    tried: HashMap<String, Tried>,
     /// The tried option's own choices still to come.
     answers: VecDeque<(String, Vec<String>)>,
     last_version: i64,
@@ -172,11 +201,18 @@ impl TurnPlanningAgent {
             })
             .map(|offer| offer.id.clone())
             .collect();
-        offers.sort_by_key(|id| self.tried.get(id).copied().unwrap_or(0));
+        offers.retain(|id| {
+            let rests = self.tried.get_mut(id).is_some_and(Tried::rests);
+            if rests {
+                self.trials.insert(id.clone(), None);
+            }
+            !rests
+        });
+        offers.sort_by_key(|id| self.tried.get(id).map_or(0, |tried| tried.times));
         offers.truncate(self.fallback.settings.search.tries);
         if !offers.is_empty() {
             for (id, trial) in try_offers(request, &self.fallback, &offers, until) {
-                *self.tried.entry(id.clone()).or_default() += 1;
+                self.tried.entry(id.clone()).or_default().record(trial.as_ref().is_some_and(|trial| trial.gain > 0.0));
                 self.trials.insert(id, trial);
             }
         }
@@ -782,4 +818,28 @@ fn conflict_income(world: &Engine, seat: &str) -> Result<f64, EngineError> {
         }
     }
     Ok(income)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Tried;
+
+    #[test]
+    fn a_card_that_keeps_failing_sits_out_boards_until_it_gains() {
+        // `x` is a trial without a gain, `+` one with a gain and `.` a board the card sits out.
+        let play = |gains: &[usize]| -> String {
+            let mut card = Tried::default();
+            (0..32).map(|board| {
+                if card.rests() {
+                    return '.';
+                }
+                let gained = gains.contains(&board);
+                card.record(gained);
+                if gained { '+' } else { 'x' }
+            }).collect()
+        };
+        assert_eq!(play(&[]), "xxxxxxxxx.x...x.......x.......x.");
+        assert_eq!(play(&[14]), "xxxxxxxxx.x...+xxxxxxxxxxxxxxxxx");
+        assert_eq!(play(&[2]), "xx+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+    }
 }
