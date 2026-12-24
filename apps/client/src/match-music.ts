@@ -7,6 +7,8 @@ export const MUSIC_LEVEL_NAMES = ["Calm", "Contested", "Attack"] as const;
 export const MUSIC_SCORES = ["Long Watch", "Cold Horizon", "Night Transmission"] as const;
 export type MusicScore = (typeof MUSIC_SCORES)[number];
 const SCORE_FILES: Record<MusicScore, string> = { "Long Watch": "long-watch", "Cold Horizon": "cold-horizon", "Night Transmission": "night-transmission-quick-orbit" };
+/** Every match plays this darker score from the start of the Shadow War, whichever score the player chose. It is not a choice in settings. */
+const SHADOW_WAR_FILES = "shadowfall";
 const MUSIC_SCORE_KEY = "b5.music.score.v1";
 
 function loadScore(): MusicScore {
@@ -25,10 +27,11 @@ export class MatchMusicCue {
   private tail?: ReturnType<typeof setTimeout>;
   private sustained: MusicLevel = 0;
 
-  constructor(private readonly play: (level: MusicLevel | null) => void) {}
+  constructor(private readonly play: (level: MusicLevel | null) => void, private readonly shadowWar: (started: boolean) => void = () => {}) {}
 
   update(view: SeatObservation): void {
     if (view.status !== "playing") { this.stop(); return; }
+    this.shadowWar(view.globals.shadowWar);
     const count = view.attacks?.count ?? 0;
     const newAttack = this.previousCount !== undefined && count > this.previousCount;
     this.previousCount = count;
@@ -48,6 +51,7 @@ export class MatchMusicCue {
     this.tail = undefined;
     this.previousCount = undefined;
     this.play(null);
+    this.shadowWar(false);
   }
 }
 
@@ -60,15 +64,26 @@ export class MatchMusic {
   private loopStart = 0;
   private releaseAccent?: () => void;
   score = loadScore();
+  private shadowWar = false;
 
-  /** Changes to the next score and remembers it; a match that is playing carries on in the new one. */
-  nextScore(): void {
-    const level = this.level;
+  private get files(): string { return this.shadowWar ? SHADOW_WAR_FILES : SCORE_FILES[this.score]; }
+
+  /** A match that is playing carries on in the score the change leads to. */
+  private change(update: () => void): void {
+    const level = this.level, before = this.files;
+    update();
+    if (level === null || this.files === before) return;
     this.setLevel(null);
-    this.score = MUSIC_SCORES[(MUSIC_SCORES.indexOf(this.score) + 1) % MUSIC_SCORES.length];
-    try { localStorage.setItem(MUSIC_SCORE_KEY, this.score); } catch { /* The current visit still keeps the choice. */ }
-    if (level !== null) this.setLevel(level);
+    this.setLevel(level);
   }
+
+  /** Changes to the next score and remembers it. */
+  nextScore(): void {
+    this.change(() => { this.score = MUSIC_SCORES[(MUSIC_SCORES.indexOf(this.score) + 1) % MUSIC_SCORES.length]; });
+    try { localStorage.setItem(MUSIC_SCORE_KEY, this.score); } catch { /* The current visit still keeps the choice. */ }
+  }
+
+  setShadowWar(started: boolean): void { this.change(() => { this.shadowWar = started; }); }
 
   /** Resume in the original user gesture, even when the server opens the match later. */
   unlock(): void {
@@ -170,7 +185,7 @@ export class MatchMusic {
 
   private async load(context: AudioContext, request: AbortController): Promise<void> {
     const buffers = await Promise.all(["", "-contested", "-attack"].map(async suffix => {
-      const response = await fetch(`/audio/${SCORE_FILES[this.score]}${suffix}.ogg`, { signal: request.signal });
+      const response = await fetch(`/audio/${this.files}${suffix}.ogg`, { signal: request.signal });
       if (!response.ok) throw new Error(`Music download failed (${response.status})`);
       return context.decodeAudioData(await response.arrayBuffer());
     }));
