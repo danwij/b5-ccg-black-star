@@ -413,7 +413,7 @@ fn apply_winner_shifts(view: &Value, value: &mut f64, before: &Value, after: &Va
         let was = before.arr().iter().any(|w| w == id);
         let is = after.arr().iter().any(|w| w == id);
         if was != is {
-            let mine = id == view.at("recipient");
+            let mine = id == view.at("recipient") || seat.at("partner").truthy();
             *value += match (mine, is) {
                 (true, true) => 700.0,
                 (true, false) => -900.0,

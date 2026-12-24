@@ -1,0 +1,8148 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "docs/same-race-team-play-plan.md, house rules agreed with the owner 2026-12-17; printed card text",
+ "tests": [
+  {
+   "name": "race against race > 25 and 15 reach a target of 40",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > 25 and 14 do not",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 14
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > one player at 22 does not win with 30 combined",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 22
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > target 30: 18 and 12 win",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 18
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > target 30: 18 and 11 do not",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 18
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a tie between races wins for nobody",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a partner's higher power does not block",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the other race can win",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "extra-2",
+       "method": "standard"
+      },
+      {
+       "seatId": "extra-3",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a lead of 20 is a Major Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a lead of 19 is a Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > chosen lead 10: 40 against 30 is a Major Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > chosen lead 10: 40 against 31 is a Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the Shadow War bars the Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the Shadow War allows the Major Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > civil war between partners does not split the race",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.civilWarRaces",
+     "value": [
+      "Human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Babylon 5 at 20: the leading race wins, not the leading player",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "babylon-5"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "babylon-5"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Babylon 5 at 20: a tie wins for nobody",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a Major Agenda on one partner stops the Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a Major Agenda on one partner allows the Major Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a Major Agenda on one partner stops the Babylon 5 victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a Major Agenda on the other partner stops the Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a Major Agenda on the other partner allows the Major Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a Major Agenda on the other partner stops the Babylon 5 victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a hidden Major Agenda does not stop the Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": true
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Emperor Mollari on one partner stops the Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:447",
+     "zone": "innerCircle",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Emperor Mollari II on one partner makes it a Major Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:448",
+     "zone": "innerCircle",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-emperor"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-emperor"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a Drakh partner stops every power victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].standardVictoryEligible",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].drakh",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Emperor Refa lowers the race target by 1",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:450",
+     "zone": "innerCircle",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Emperor Refa lowers the race target by only 1",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 18
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:450",
+     "zone": "innerCircle",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Emperor Refa lowers the Major Victory lead by 1",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:450",
+     "zone": "innerCircle",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a threshold reduction of 3 lowers the race target by 3",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 17
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].thresholdReduction",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a threshold reduction of 3 lowers it by only 3",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].thresholdReduction",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > an ignored rival does not count in their race",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turnRules",
+     "value": [
+      {
+       "id": "ignore",
+       "kind": "ignore-player-power",
+       "sourceId": "inst-1",
+       "actorSeat": "seat-human",
+       "targetSeat": "extra-2",
+       "startTurn": "${turn}",
+       "endTurn": "${turn}",
+       "passedSeats": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the rival race still counts it",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turnRules",
+     "value": [
+      {
+       "id": "ignore",
+       "kind": "ignore-player-power",
+       "sourceId": "inst-1",
+       "actorSeat": "extra-2",
+       "targetSeat": "seat-human",
+       "startTurn": "${turn}",
+       "endTurn": "${turn}",
+       "passedSeats": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "extra-2",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "extra-3",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > one partner's agenda wins for both",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1558",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-transcendence"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a stronger partner does not block the agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1558",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-transcendence"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > partner power does not help the agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 13
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1558",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the partner's agenda wins for both",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1558",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-narn",
+       "method": "major-transcendence"
+      },
+      {
+       "seatId": "seat-human",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Foment Discord ignores the partner's unrest",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:531",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].unrest",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-discord"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Foment Discord needs both rivals at 5",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:531",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Subvert the Nexus ignores the partner's power and marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 18
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1420",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "pb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${pb}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-nexus"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Subvert the Nexus is stopped by a rival's Destiny Mark",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1420",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=extra-2].ambassadorInstanceId",
+     "as": "pc"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${pc}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Vorlon Universe needs no more influence than the partner",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 14
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1643",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "v0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${v0}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "v1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${v1}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=extra-2].ambassadorInstanceId",
+     "as": "v2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${v2}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=extra-3].ambassadorInstanceId",
+     "as": "v3"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${v3}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "agenda"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Vorlon Universe still needs the partner's mark",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1643",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "v0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${v0}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=extra-2].ambassadorInstanceId",
+     "as": "v1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${v1}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=extra-3].ambassadorInstanceId",
+     "as": "v2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${v2}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > The Secret Masters ignores the partner's characters",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1508",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "x",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-secret-masters"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > The Secret Masters needs pawns in the other race",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1508",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "x",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Power Supreme ignores the partner's power",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 14
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1120",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-power-supreme"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Power Supreme needs double each rival player",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1120",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Power Supreme does not remove its power from its own race",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1120",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > rivals may leave out the Power Supreme player",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 14
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1120",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "extra-2",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "extra-3",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Elder Races Triumph: tied partners win",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "owner:432",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 49
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "m0"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "m1"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=extra-2].ambassadorInstanceId",
+     "as": "m2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${m0}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${m1}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-elder-races"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Elder Races Triumph: a tie with a rival does not",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "owner:432",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 49
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "m0"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "m1"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=extra-2].ambassadorInstanceId",
+     "as": "m2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${m0}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${m2}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Search for a Home ignores the partner's locations",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1283",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.home",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.home",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 5
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Homeworld"
+      ],
+      "normalizedTraits": [
+       "Homeworld"
+      ],
+      "personalityKey": null,
+      "identityKey": "fixture.race.home",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.home",
+     "zone": "support",
+     "as": "home",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.outpost",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.outpost",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 5
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "personalityKey": null,
+      "identityKey": "fixture.race.outpost",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.race.outpost",
+     "zone": "support",
+     "as": "outpost",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-search-home"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Search for a Home is stopped by a rival's location",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1283",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.home",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.home",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 5
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Homeworld"
+      ],
+      "normalizedTraits": [
+       "Homeworld"
+      ],
+      "personalityKey": null,
+      "identityKey": "fixture.race.home",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.home",
+     "zone": "support",
+     "as": "home",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.outpost",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.outpost",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 5
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "personalityKey": null,
+      "identityKey": "fixture.race.outpost",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "fixture.race.outpost",
+     "zone": "support",
+     "as": "outpost",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Onslaught compares combined power",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1037",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "made",
+     "live": true,
+     "args": [
+      {
+       "origin": "character",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.diplomacy",
+       "type": "military",
+       "initiatorSeat": "seat-human",
+       "targetFactionSeat": "extra-2",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "merge",
+     "path": "state.conflicts[-1]",
+     "value": {
+      "status": "resolved",
+      "won": true,
+      "initiatedTurn": "${turn}",
+      "agendaVictoryWin": {
+       "actor": "seat-human",
+       "kind": "standard",
+       "turn": "${turn}"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard-onslaught"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Onslaught needs more combined power",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1037",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "made",
+     "live": true,
+     "args": [
+      {
+       "origin": "character",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.diplomacy",
+       "type": "military",
+       "initiatorSeat": "seat-human",
+       "targetFactionSeat": "extra-2",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "merge",
+     "path": "state.conflicts[-1]",
+     "value": {
+      "status": "resolved",
+      "won": true,
+      "initiatedTurn": "${turn}",
+      "agendaVictoryWin": {
+       "actor": "seat-human",
+       "kind": "standard",
+       "turn": "${turn}"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Onslaught is stopped by the partner's Major Agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1037",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "made",
+     "live": true,
+     "args": [
+      {
+       "origin": "character",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.diplomacy",
+       "type": "military",
+       "initiatorSeat": "seat-human",
+       "targetFactionSeat": "extra-2",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "merge",
+     "path": "state.conflicts[-1]",
+     "value": {
+      "status": "resolved",
+      "won": true,
+      "initiatedTurn": "${turn}",
+      "agendaVictoryWin": {
+       "actor": "seat-human",
+       "kind": "standard",
+       "turn": "${turn}"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "other",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Force Majeure ignores the partner's fleets",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:536",
+     "zone": "agenda",
+     "as": "src",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.mine",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.mine",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "military": 50
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.race.mine",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.mine",
+     "zone": "support",
+     "as": "f0",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.ally",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.ally",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "military": 40
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.race.ally",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.race.ally",
+     "zone": "support",
+     "as": "f1",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.theirs",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.theirs",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "military": 10
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.race.theirs",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "fixture.race.theirs",
+     "zone": "support",
+     "as": "f2",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "made",
+     "live": true,
+     "args": [
+      {
+       "origin": "character",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.diplomacy",
+       "type": "military",
+       "initiatorSeat": "seat-human",
+       "targetFactionSeat": "extra-2",
+       "war": true,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "merge",
+     "path": "state.conflicts[-1]",
+     "value": {
+      "status": "resolved",
+      "won": true,
+      "initiatedTurn": "${turn}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${src}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${src}.effectCounters",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${src}.effectCounters.force:${cid}",
+     "value": "${gen}"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-force-majeure"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Force Majeure counts the rivals' fleets",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:536",
+     "zone": "agenda",
+     "as": "src",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.mine",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.mine",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "military": 50
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.race.mine",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.mine",
+     "zone": "support",
+     "as": "f0",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.ally",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.ally",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "military": 1
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.race.ally",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.race.ally",
+     "zone": "support",
+     "as": "f1",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.theirs",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "fixture.race.theirs",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "military": 30
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.race.theirs",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "fixture.race.theirs",
+     "zone": "support",
+     "as": "f2",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "made",
+     "live": true,
+     "args": [
+      {
+       "origin": "character",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.diplomacy",
+       "type": "military",
+       "initiatorSeat": "seat-human",
+       "targetFactionSeat": "extra-2",
+       "war": true,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "merge",
+     "path": "state.conflicts[-1]",
+     "value": {
+      "status": "resolved",
+      "won": true,
+      "initiatedTurn": "${turn}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${src}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${src}.effectCounters",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${src}.effectCounters.force:${cid}",
+     "value": "${gen}"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Test of Merit on one partner stops every power victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "owner:1474",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Test of Merit on the other partner stops every power victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "owner:1474",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.enhancedFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Test of Merit on a rival does not",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "owner:1474",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.enhancedFactionSeat",
+     "value": "extra-2"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "major-margin"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "major-margin"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Held Back on a partner at 5 unrest stops the Standard Victory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "extra-2",
+     "definition": "owner:629",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.enhancedFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Preeminence needs no more influence than the partner",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 14
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "ag",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1126",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.attachedTo",
+     "value": "${ag}"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "agenda"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Preeminence needs more influence than each rival",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 13
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:879",
+     "zone": "agenda",
+     "as": "ag",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1126",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.attachedTo",
+     "value": "${ag}"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Steal Babylon 4 lowers the race's need when the other race wins",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 17
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.won",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "won",
+      "primaryType": "aftermath",
+      "subtypes": [
+       "Won"
+      ],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "personalityKey": null,
+      "identityKey": "fixture.race.won",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {},
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1397",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w0",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w0}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w1",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w1}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w2",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w2}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w3",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w3}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "extra-2",
+       "method": "standard"
+      },
+      {
+       "seatId": "extra-3",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Steal Babylon 4 with too few aftermaths",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 17
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.won",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "won",
+      "primaryType": "aftermath",
+      "subtypes": [
+       "Won"
+      ],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "personalityKey": null,
+      "identityKey": "fixture.race.won",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {},
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1397",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w0",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w0}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w1",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w1}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w2",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w2}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "extra-2",
+       "method": "standard"
+      },
+      {
+       "seatId": "extra-3",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > Steal Babylon 4 does nothing when nobody else is winning",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 17
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.race.won",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "won",
+      "primaryType": "aftermath",
+      "subtypes": [
+       "Won"
+      ],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "personalityKey": null,
+      "identityKey": "fixture.race.won",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {},
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1397",
+     "zone": "agenda",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w0",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w0}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w1",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w1}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w2",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w2}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.race.won",
+     "zone": "support",
+     "as": "w3",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w3}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > an eliminated partner adds no power",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 39
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > an eliminated partner still shares the win",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "race-partner"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the last race wins",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].forfeitCause",
+     "value": "surrender"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "last-race"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "last-race"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the last race wins with an eliminated partner",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "last-race"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "last-race"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > one faction left in the other race keeps the match going",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the last race wins as soon as a command settles",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "last-race"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "last-race"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "race against race > surrender of the last rival ends the match for both partners",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].forfeitCause",
+     "value": "surrender"
+    },
+    {
+     "op": "set",
+     "path": "state.relations",
+     "value": [
+      {
+       "id": "race-war",
+       "kind": "war",
+       "parties": [
+        "seat-human",
+        "extra-2"
+       ],
+       "duringCivilWar": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "to"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "path": "$to.$indexOf:extra-2"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptDiscard",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "extra-2",
+     "option": "surrender:seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "last-race"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "last-race"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race > the result survives a restart",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      },
+      {
+       "seatId": "seat-narn",
+       "method": "standard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race > a normal game: 15 and 25 win for one player",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": [
+      {
+       "seatId": "seat-human",
+       "method": "standard"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a normal game: 19 and 19 of one race do not win",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a normal game: the same race can still block",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > a normal game: the last two of one race play on",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "race against race > the match screen shows each race's power, target and lead",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 36
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.raceTeams",
+     "equals": [
+      {
+       "race": "Human",
+       "seatIds": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "power": 40,
+       "target": 36,
+       "lead": 15
+      },
+      {
+       "race": "Minbari",
+       "seatIds": [
+        "extra-2",
+        "extra-3"
+       ],
+       "power": 25,
+       "target": 36,
+       "lead": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race > every seat sees the same race totals",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 36
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "expect",
+     "path": "view.extra-2.raceTeams",
+     "equals": [
+      {
+       "race": "Human",
+       "seatIds": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "power": 40,
+       "target": 36,
+       "lead": 15
+      },
+      {
+       "race": "Minbari",
+       "seatIds": [
+        "extra-2",
+        "extra-3"
+       ],
+       "power": 25,
+       "target": 36,
+       "lead": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race > an eliminated partner adds nothing to the race total shown",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].forfeitCause",
+     "value": "deck-exhaustion"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.raceTeams",
+     "equals": [
+      {
+       "race": "Human",
+       "seatIds": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "power": 25,
+       "target": 40,
+       "lead": 20
+      },
+      {
+       "race": "Minbari",
+       "seatIds": [
+        "extra-2",
+        "extra-3"
+       ],
+       "power": 25,
+       "target": 40,
+       "lead": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race > Emperor Refa lowers the race target and lead shown by 1",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.mechanismOwners.victories",
+     "value": "race-teams"
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.victoryPower",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.manifest.majorMargin",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:450",
+     "zone": "innerCircle",
+     "as": "card",
+     "set": {
+      "marks": {},
+      "faceDown": false
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.raceTeams.0.target",
+     "equals": 39
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.raceTeams.0.lead",
+     "equals": 19
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.raceTeams.1.target",
+     "equals": 40
+    }
+   ]
+  },
+  {
+   "name": "race against race > a normal game shows no race totals",
+   "steps": [
+    {
+     "op": "base",
+     "base": "council/table-4"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-2].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=extra-3].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.raceTeams",
+     "absent": true
+    }
+   ]
+  }
+ ]
+}

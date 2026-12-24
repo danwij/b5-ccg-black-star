@@ -722,6 +722,8 @@ export interface SeatObservation {
     forfeitCause: string | null;
     designations: readonly string[];
   }>;
+  /** Race against race only: each race's combined power, target and Major Victory lead, as the engine counts them. */
+  raceTeams?: Array<{ race: string; seatIds: string[]; power: number; target: number; lead: number }>;
   cards: PublicCard[];
   hand: PublicCard[];
   opponentHandCounts: Record<string, number>;

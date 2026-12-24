@@ -20,7 +20,7 @@ impl<'a> Ctx<'a> {
                 .at("factions")
                 .arr()
                 .iter()
-                .filter(|faction| faction.at("seatId") != self.view.at("recipient") && !faction.at("eliminated").truthy())
+                .filter(|faction| faction.at("seatId") != self.view.at("recipient") && !faction.at("eliminated").truthy() && !faction.at("partner").truthy())
                 .map(|faction| {
                     self.view
                         .at("cards")
@@ -182,7 +182,7 @@ impl<'a> Ctx<'a> {
             .at("factions")
             .arr()
             .iter()
-            .filter(|seat| !seat.at("eliminated").truthy() && !seat.at("seatId").is(recipient))
+            .filter(|seat| !seat.at("eliminated").truthy() && !seat.at("seatId").is(recipient) && !seat.at("partner").truthy())
             .map(|seat| total(seat.at("seatId").s()))
             .collect();
         if !rivals.iter().any(|rival| *rival > 0.0) {

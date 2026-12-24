@@ -133,8 +133,15 @@ export type VoiceSignalPayload =
 export const MAX_MULTIPLAYER_PLAYERS = 10;
 export const MULTIPLAYER_PLAYER_COUNTS = Object.freeze(Array.from({length:MAX_MULTIPLAYER_PLAYERS-1},(_,index)=>index+2));
 
+/** Race against race: the limits the server accepts (docs/same-race-team-play-plan.md). */
+export const RACE_TEAM_LIMITS = Object.freeze({ power: [30, 40], lead: [10, 20] } as const);
+/** Race against race: the values a new race table starts at (step 4 victory grid, docs/same-race-team-play-plan.md). */
+export const RACE_TEAM_START = Object.freeze({ power: 35, lead: 15 } as const);
+
 export type ClientMessage =
-  | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; addComputerDeckId?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string }
+  | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; addComputerDeckId?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string;
+      /** Race against race with the host's values, or null for every faction for itself. */
+      raceTeams?: { power: number; lead: number } | null; fillComputers?: boolean }
   | { type: "createTutorial"; displayName: string; part?: number }
   | { type: "advanceTutorial"; matchId: string; revision: number }
   | { type: "authenticate"; token: string; restoreMatch?: boolean }
@@ -155,7 +162,8 @@ export type ClientMessage =
       }>;
     }
   | { type: "setLabSeat"; seatId: string }
-  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; humanDeckId?: string; designations?: string[] }
+  /** Without a deck the server offers one that fits; in race against race, the host's partner first. */
+  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race?: string; humanDeckId?: string; designations?: string[] }
   | { type: "submitDeck"; lobbyId: string; deck?: DeckList }
   | { type: "acknowledge"; lobbyId: string }
   | { type: "selectOpening"; lobbyId: string; ambassadorId: string; otherIds: string[]; secondaryAmbassadorId?: string }
@@ -233,6 +241,8 @@ export interface LobbyView {
   computerDecks?: Array<{id:string;title:string;race:string;factionKey?:string;factionLabel?:string}>;
   capacity?: number;
   hostSeatId?: string;
+  /** Set at a race-against-race table. `problem` says why the seats cannot start yet. */
+  raceTeams?: { power: number; lead: number; problem: string | null };
   rosterLocked?: boolean;
   lobbyId: string;
   status: "open" | "playing" | "finished";
@@ -269,6 +279,8 @@ export interface MatchRecord {
 
 /** Public lobby claims guide the picker; the gateway validates every selection again. */
 export function availableFactionDecks(lobby:LobbyView,exceptSeatId?:string) {
- const occupied=new Set(lobby.seats.filter(seat=>seat.seatId!==exceptSeatId).map(seat=>seat.factionKey??seat.race));
- return (lobby.computerDecks??[]).filter(deck=>!occupied.has(deck.factionKey??deck.race));
+ const others=lobby.seats.filter(seat=>seat.seatId!==exceptSeatId);
+ const occupied=new Set(others.map(seat=>seat.factionKey??seat.race));
+ return (lobby.computerDecks??[]).filter(deck=>!occupied.has(deck.factionKey??deck.race)
+  && !(lobby.raceTeams && others.filter(seat=>seat.race===deck.race).length>=2));
 }

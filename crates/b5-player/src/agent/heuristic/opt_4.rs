@@ -15,6 +15,12 @@ impl<'a> Ctx<'a> {
         let source_card = if source_ref.truthy() { self.card(source_ref.s()) } else { None };
         let control_source = self.bh(source_card);
         let kind = self.decision.at("kind").s();
+        // Race against race: a conflict aimed at the partner costs our own race, so aim it at another race.
+        let partner_target = |id: &str| self.view.at("factions").arr().iter().any(|f| f.at("partner").truthy() && id == format!("faction-target:{}", f.at("seatId").s()));
+        let partner_offered = kind == "faction-conflict-target" && self.decision.at("options").arr().iter().any(|option| partner_target(option.at("id").s()));
+        if partner_offered && partner_target(o.id) {
+            return Some(o.result(-40.0, "Do not aim a conflict at our race partner"));
+        }
         if self.is_control(&control_source)
             && ["character-conflict-target", "location-conflict-target", "any-in-play-conflict-target", "faction-conflict-target"].contains(&kind)
         {
@@ -73,6 +79,9 @@ impl<'a> Ctx<'a> {
                 };
                 return Some(o.result(score, "Aim the conflict at the leading faction we can visibly beat"));
             }
+        }
+        if partner_offered && faction_target.is_some() {
+            return Some(o.result(1.0, "Aim the conflict at another race, not at our partner"));
         }
         let card_search = self.decision.at("cardSearch");
         if card_search.at("stage").is("offer") && o.id == "search" {

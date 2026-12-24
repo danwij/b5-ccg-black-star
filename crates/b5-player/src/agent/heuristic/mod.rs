@@ -240,7 +240,8 @@ impl HeuristicAgent {
 
     // ts: HeuristicAgent.rank
     pub fn rank(&self, input: &AgentInput) -> Result<Vec<Scored>, AgentError> {
-        let ctx = Ctx::new(self, input)?;
+        let raced = self.settings.ranking.race_aware.then(|| super::race::race_input(input)).flatten();
+        let ctx = Ctx::new(self, raced.as_ref().unwrap_or(input))?;
         let options = ctx.decision.at("options").arr();
         let mut ranked = Vec::with_capacity(options.len());
         for option in options {
@@ -437,7 +438,7 @@ impl<'a> Ctx<'a> {
             .at("factions")
             .arr()
             .iter()
-            .filter(|faction| faction.at("seatId") != recipient && !faction.at("eliminated").truthy())
+            .filter(|faction| faction.at("seatId") != recipient && !faction.at("eliminated").truthy() && !faction.at("partner").truthy())
             .collect();
         let leader = js::max_of(rivals.iter().map(|faction| faction.at("power").num()).chain([f64::NEG_INFINITY]));
         let drakh = own.at("designations").arr().iter().any(|d| d.is("drakh"));

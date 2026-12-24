@@ -10,6 +10,7 @@
     "denyWin": 135,
     "denyBonus": 120,
     "denyAny": 12,
+    "defend": 90,
     "rewardInfluence": 12,
     "rewardPower": 8,
     "influenceCost": 3,
@@ -19,7 +20,8 @@
     "ownPower": 32,
     "rivalPower": 28,
     "influenceRating": 24,
-    "winning": 220
+    "winning": 220,
+    "raceAware": true
   },
   "plan": {
     "power": 50,

@@ -293,7 +293,7 @@ fn valid_client_message(message: &Value) -> bool {
         "authenticate" => &["token"],
         "advanceTutorial" | "requestSnapshot" | "spectate" | "setPreference" | "voiceReady" | "voiceSpeaking" | "voiceMute" | "voiceCall" | "voiceLeave" => &["matchId"],
         "createPractice" => &["playerDeckId", "computerDeckId"],
-        "createLobby" | "joinLobby" => &["race"],
+        "createLobby" => &["race"],
         "setLabSeat" => &["seatId"],
         "selectOpening" => &["lobbyId", "ambassadorId"],
         "sendChat" => &["matchId", "text", "clientMsgId"],
@@ -322,10 +322,12 @@ fn valid_client_message(message: &Value) -> bool {
         "authenticate" => get("restoreMatch").is_none_or(Value::is_boolean),
         "configureLobby" => {
             capacity_ok(message)
+                && get("raceTeams").is_none_or(|settings| settings.is_null() || settings.is_object())
+                && optional_bools(&["fillComputers"])
                 && optional_strings(&["addComputerRace", "addComputerDeckId", "removeComputerSeat", "updateComputerSeat", "humanDeckId", "computerDeckId", "computerPlayerId"])
         }
         "createLobby" => capacity_ok(message) && optional_bools(&["practice", "privateRoom"]),
-        "joinLobby" => (string(get("privateCode")) || string(get("lobbyId"))) && optional_strings(&["privateCode", "lobbyId"]),
+        "joinLobby" => (string(get("privateCode")) || string(get("lobbyId"))) && optional_strings(&["privateCode", "lobbyId", "race"]),
         "advanceTutorial" => natural(get("revision")),
         "selectOpening" => strings(get("otherIds")),
         "submitDeck" => get("deck").is_none_or(|deck| deck.is_object()),
@@ -372,6 +374,9 @@ mod tests {
         assert!(valid_client_message(&json!({"type": "createLobby", "race": "Narn", "capacity": 4, "privateRoom": true})));
         assert!(!valid_client_message(&json!({"type": "createLobby", "race": "Narn", "capacity": 11})));
         assert!(!valid_client_message(&json!({"type": "joinLobby", "race": "Narn"})));
+        assert!(valid_client_message(&json!({"type": "joinLobby", "privateCode": "ABC123"})));
+        assert!(valid_client_message(&json!({"type": "configureLobby", "lobbyId": "l", "raceTeams": null})));
+        assert!(!valid_client_message(&json!({"type": "configureLobby", "lobbyId": "l", "raceTeams": 40})));
         assert!(valid_client_message(&json!({"type": "joinLobby", "race": "Narn", "privateCode": "ABC123"})));
         let command = json!({"matchId": "m", "commandId": "c-1", "kind": "pass", "expectedVersion": 3, "args": {}});
         assert!(valid_client_message(&json!({"type": "submitCommand", "command": command})));

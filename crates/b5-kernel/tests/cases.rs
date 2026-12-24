@@ -4607,6 +4607,18 @@ fn euphrates_treaty_targets_the_race_it_should_reward() -> Fallible<()> {
 }
 
 #[test]
+fn the_planner_opposes_a_rival_conflict_aimed_at_it() -> Fallible<()> {
+    // Race against race, first action round: seat-3's Aggressive Action targets seat-1, 4 to 0.
+    // Londo (Intrigue 4) opposing ties it, and a tie fails (R1, Resolve Current Conflict).
+    let boards: Value = serde_json::from_str(include_str!("support/planner-defense-board.json"))?;
+    let (_, defended) = planner_choice(AgentInput::new(json!({})), Some(boards.clone()))?;
+    let (_, unguarded) = planner_choice_with(AgentInput::new(json!({})), Some(boards), PlayerSettings::parse(r#"{"ranking": {"defend": 0}}"#)?)?;
+    assert_eq!(defended, json!(["oppose:inst-645:conflict-709"]));
+    assert_eq!(unguarded, json!(["build"]));
+    Ok(())
+}
+
+#[test]
 fn the_planner_supports_its_own_side() -> Fallible<()> {
     // The other seat is listed first.
     let view = json!({

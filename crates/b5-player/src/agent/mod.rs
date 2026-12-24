@@ -5,6 +5,7 @@
 //! validates the answer and applies it.
 
 pub mod heuristic;
+pub mod race;
 pub mod relations;
 pub mod settings;
 

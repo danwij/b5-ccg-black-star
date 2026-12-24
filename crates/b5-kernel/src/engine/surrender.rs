@@ -70,6 +70,9 @@ impl Engine {
     // ts: Engine.checkLastSurvivorSurrenderVictory
     /// D05: the last player wins only when every other seat left by unconditional surrender.
     fn check_last_survivor_surrender_victory(&mut self) -> EngineResult<bool> {
+        if self.race_teams() {
+            return self.check_last_race();
+        }
         let active: Vec<String> = active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
         let [winner] = active.as_slice() else {
             return Ok(false);

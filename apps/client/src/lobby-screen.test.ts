@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { LobbyView } from "@b5/protocol";
+import { availableFactionDecks, type LobbyView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { LobbyScreen, lobbyMobileLayout, lobbySetupActions } from "./lobby-screen";
 
@@ -81,4 +81,56 @@ it("lets the host invite each online player in the menu to an open seat, and no 
  expect(guest.getActions().some(action=>action.id.startsWith("invite:"))).toBe(false);guest.dispose();
  const full=new LobbyScreen();full.show(1280,800,{...lobby,capacity:2},null,"Lobby open",["Alice"]);
  expect(full.getActions().some(action=>action.id.startsWith("invite:"))).toBe(false);full.dispose();
+});
+
+function raceRoom(power=40,lead=20,problem:string|null=null): LobbyView {
+ const lobby=room();lobby.capacity=6;lobby.hostSeatId=lobby.you!;lobby.raceTeams={power,lead,problem};
+ lobby.seats=[["host","Human"],["bot-1","Narn"],["guest","Human"]].map(([seatId,race])=>({...lobby.seats[0],seatId,race,displayName:seatId,controller:seatId.startsWith("bot")?"computer" as const:"human" as const}));
+ return lobby;
+}
+const shown=(lobby:LobbyView,width=1280,height=800,admin=true)=>{const screen=new LobbyScreen(admin);screen.show(width,height,lobby,null,"Lobby open");const actions=screen.getActions();screen.dispose();return actions;};
+
+it.each([[390,844],[844,390],[1280,800]])("offers one to four opposing races and both values at %sx%s",(width,height)=>{
+ const actions=shown(raceRoom(),width,height);
+ expect(actions.filter(action=>action.id.startsWith("capacity:")).map(action=>[action.id,action.label,action.disabled])).toEqual([
+  ["capacity:4","1 opposing race",false],["capacity:6","2 opposing races · selected",false],["capacity:8","3 opposing races",false],["capacity:10","4 opposing races",false]]);
+ expect(actions.find(action=>action.id==="race:39:20")).toMatchObject({label:"Power to win 39",disabled:false});
+ expect(actions.find(action=>action.id==="race:40:19")).toMatchObject({label:"Major Victory lead 19",disabled:false});
+ expect(actions.filter(action=>["race:41:20","race:40:21"].includes(action.id)).map(action=>action.disabled)).toEqual([true,true]);
+ expect(actions.some(action=>action.id==="fill")).toBe(true);
+});
+it("stops both values at their lower limits",()=>{
+ const actions=shown(raceRoom(30,10));
+ expect(actions.filter(action=>["race:29:10","race:30:9"].includes(action.id)).map(action=>action.disabled)).toEqual([true,true]);
+ expect(actions.find(action=>action.id==="race:31:10")?.disabled).toBe(false);
+});
+it("keeps start closed while a race lacks its partner",()=>{
+ const lobby=raceRoom(40,20,"Each race needs exactly two factions. Find a partner for Narn.");
+ lobby.capacity=4;lobby.seats=[...lobby.seats,{...lobby.seats[1],seatId:"bot-2",race:"Minbari"}];
+ expect(shown(lobby).find(action=>action.id==="start")?.disabled).toBe(true);
+ lobby.seats[3].race="Narn";lobby.raceTeams!.problem=null;
+ expect(shown(lobby).find(action=>action.id==="start")?.disabled).toBe(false);
+});
+it("lets only the host change the mode, and only race tables fill",()=>{
+ const guest=raceRoom();guest.you="guest";
+ expect(shown(guest).some(action=>/^(mode|race|fill)/.test(action.id))).toBe(false);
+ const free=room();free.capacity=4;free.hostSeatId=free.you!;
+ const actions=shown(free);
+ expect(actions.find(action=>action.id==="mode:free")?.selected).toBe(true);
+ expect(actions.some(action=>action.id==="race:35:15")).toBe(true);
+ expect(actions.some(action=>action.id==="fill")).toBe(false);
+});
+it("offers the mode to admins only, and shows a race table to everyone at it",()=>{
+  const free=room();free.capacity=4;free.hostSeatId=free.you!;
+  expect(shown(free,1280,800,false).some(action=>/^(mode|race|fill)/.test(action.id))).toBe(false);
+  expect(shown(free,390,844,false).some(action=>/^(mode|race|fill)/.test(action.id))).toBe(false);
+  const guest=raceRoom();guest.you="guest";
+  expect(shown(guest,1280,800,false).filter(action=>action.id.startsWith("capacity:")).map(action=>action.label)).toContain("2 opposing races · selected");
+});
+it("offers no third faction of one race at a race table",()=>{
+ const lobby=raceRoom();
+ lobby.computerDecks=[["home","Human","Human:home-faction"],["narn","Narn","Narn:home-faction"]].map(([id,race,factionKey])=>({id,title:id,race,factionKey}));
+ expect(availableFactionDecks(lobby).map(deck=>deck.id)).toEqual(["narn"]);
+ expect(availableFactionDecks(lobby,"guest").map(deck=>deck.id)).toEqual(["home","narn"]);
+ delete lobby.raceTeams;expect(availableFactionDecks(lobby).map(deck=>deck.id)).toEqual(["home","narn"]);
 });

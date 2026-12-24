@@ -841,6 +841,10 @@ impl Engine {
         }
         if !hidden {
             copy(&mut out, "elderTarget", &c);
+            // Declared publicly when the conflict is revealed (R1, Reveal and Initiate Conflicts).
+            for key in ["targetFactionSeat", "targetCardId", "targetLocationId"] {
+                copy(&mut out, key, &c);
+            }
         }
         copy(&mut out, "status", &c);
         copy(&mut out, "resolveFirst", &c);
@@ -1129,6 +1133,9 @@ impl Engine {
             factions.push(self.project_faction(seat, state)?);
         }
         view.insert("factions".into(), Value::Array(factions));
+        if self.race_teams() {
+            view.insert("raceTeams".into(), Value::Array(self.race_standings()?));
+        }
 
         let order: Vec<String> = pending
             .and_then(|pending| pending.resume.get("cards"))

@@ -564,6 +564,17 @@ fn fighting(view: &Value, seat: &FactionState, rival: &FactionState) -> f64 {
     states.map(|s| match text(s, "kind") { "war" => 1.0, "non-aggression" => -0.5, _ => 0.0 }).sum::<f64>() - truces as f64 * 0.5
 }
 
+/// `standing` for a player that plays for its race: the power is the race's, so power the partner
+/// gains counts too.
+fn race_standing(view: &Value, recipient: &str, worth: &PlanValues, race_aware: bool) -> (Value, f64) {
+    let (mut faction, assets) = standing(view, recipient, worth);
+    let race = race_aware.then(|| crate::agent::race::power(view, recipient)).flatten();
+    if let (Some(power), Some(entry)) = (race, faction.as_object_mut()) {
+        entry.insert("power".to_owned(), json!(power));
+    }
+    (faction, assets)
+}
+
 /// A state this search has read. Branches that reach the same state share its reads.
 /// It keeps a SHA-256 of the state instead of a copy, to save memory. Equal states serialize
 /// alike, so a lookup finds the same entry; two equal states whose maps hold keys in another
@@ -839,13 +850,14 @@ impl Search<'_> {
     fn drop_settled_view(&mut self, world: &mut World) -> Work<()> {
         let recipient = self.recipient.clone();
         let worth = self.worth.clone();
+        let race_aware = self.policy.settings.ranking.race_aware;
         let reads = self.reads(world)?;
         if !reads.settled() {
             return Ok(());
         }
         if let Some(view) = reads.view.take() {
             reads.conflicts.get_or_insert_with(|| conflict_refs(&view));
-            reads.standing.get_or_insert_with(|| standing(&view, &recipient, &worth));
+            reads.standing.get_or_insert_with(|| race_standing(&view, &recipient, &worth, race_aware));
         }
         Ok(())
     }
@@ -863,7 +875,7 @@ impl Search<'_> {
         if let Some(standing) = &self.reads(world)?.standing {
             return Ok(standing.clone());
         }
-        let standing = standing(&*self.project(world)?, &self.recipient, &self.worth);
+        let standing = race_standing(&*self.project(world)?, &self.recipient, &self.worth, self.policy.settings.ranking.race_aware);
         self.reads(world)?.standing = Some(standing.clone());
         Ok(standing)
     }
@@ -1109,13 +1121,18 @@ impl Search<'_> {
         Ok(!unknown_effect(&rule))
     }
 
+    /// Open conflicts whose win is ours: our own and, playing for the race, the partner's.
     fn open_conflicts(&self, engine: &Engine) -> Vec<ConflictState> {
-        engine
-            .state
+        let state = &engine.state;
+        let race = |seat: &str| state.factions.iter().find(|f| f.seat_id == seat).map(|f| f.race.as_str());
+        let raced = self.policy.settings.ranking.race_aware && state.manifest.mechanism_owners.victories == "race-teams";
+        state
             .conflicts
             .iter()
             .filter(|c| {
-                c.status == ConflictStateStatus::Initiated && c.initiator_seat == self.recipient
+                c.status == ConflictStateStatus::Initiated
+                    && (c.initiator_seat == self.recipient
+                        || raced && race(&c.initiator_seat).is_some() && race(&c.initiator_seat) == race(&self.recipient))
             })
             .cloned()
             .collect()
@@ -1994,10 +2011,14 @@ impl Search<'_> {
         after.get(seat).unwrap_or(&0.0) - before.get(seat).unwrap_or(&0.0)
     }
 
-    /// `outcome_change` with the other seats' losses at `rival_share`.
+    /// `outcome_change` with the other seats' losses at `rival_share`. The seat's race partner counts as the seat itself.
     fn outcome_gain(&self, before: &Holdings, after: &Holdings, seat: &str) -> f64 {
-        let rivals: f64 = after.keys().filter(|other| *other != seat).map(|other| self.outcome_change(before, after, other)).sum();
-        self.outcome_change(before, after, seat) - self.rival_share() * rivals
+        let partner = self.policy.settings.ranking.race_aware.then(|| crate::agent::race::partner_of(self.view, seat)).flatten();
+        let (ours, rivals) = after.keys().fold((0.0, 0.0), |(ours, rivals), other| {
+            let change = self.outcome_change(before, after, other);
+            if other == seat || Some(other.as_str()) == partner { (ours + change, rivals) } else { (ours, rivals + change) }
+        });
+        ours - self.rival_share() * rivals
     }
 
     fn conflict_rule(&mut self, behavior_id: &str) -> Work<Value> {
@@ -2121,7 +2142,7 @@ impl Search<'_> {
         let (now, assets) = self.standing(world)?;
         let started = Instant::now();
         let worth = self.worth.clone();
-        let (before, held) = standing(self.view, &self.recipient, &worth);
+        let (before, held) = race_standing(self.view, &self.recipient, &worth, self.policy.settings.ranking.race_aware);
         let delta = |key: &str| number(&now, key) - number(&before, key);
         let reward = match self.reads(world)?.reward {
             Some(reward) => reward,

@@ -51,6 +51,8 @@ const cards = Object.fromEntries([...catalog.values()].map(card => [card.id, { n
   identity: card.personalityKey ?? card.identityKey ?? card.id, identityKey: card.identityKey, startingAmbassador: Boolean(card.startingAmbassador),
   printedRace: card.printedRace ?? null, primaryType: card.primaryType, species: card.species[0] ?? null }]));
 const manifest = resolvePackages([...PHASE3_SELECTION], PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+// Race against race; the server puts in the power target and the Major Victory lead the host chose.
+const raceManifest = resolvePackages([...PHASE3_SELECTION, "race-teams"], PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
 // Every bundled deck's required packages are already in the Phase 3 selection, so one manifest serves all tables.
 for (const deck of bundledDecks.list()) for (const id of deck.requiredPackages)
   if (!(PHASE3_SELECTION as readonly string[]).includes(id)) throw new Error(`${deck.id} needs ${id}, outside the Phase 3 selection.`);
@@ -62,7 +64,7 @@ const validationManifests = Object.fromEntries(orders(modules).map(order => {
   catch (error) { return [order.join(","), { error: (error as Error).message }]; }
 }));
 writeFileSync(join(out, "tables.json"), JSON.stringify({
-  manifest, bundledDecks: bundledDecks.list(), printings, cards,
+  manifest, raceManifest, bundledDecks: bundledDecks.list(), printings, cards,
   defaultDecks: Object.fromEntries(ORDINARY_RACES.map(race => [race, defaultDeck(race)])),
   defaultPlayerId: DEFAULT_PLAYER_ID, retiredPlayerIds: RETIRED_PLAYER_IDS, builtinPlayers: BUILTIN_COMPUTER_PLAYERS,
   deckSummaries: bundledDecks.list().map(summarizeDeck),
